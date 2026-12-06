@@ -32,6 +32,5 @@ Downloaded with `model/train/00_colab_setup.ipynb` in Colab to Google Drive `MyD
 - Can Common Voice Indonesian be downloaded from Mozilla Data Collective? License?
 - TITML-IDN license, if used as fallback.
 - cahya/whisper-small-id: the card says only "cc" with no version. Fine for a private comparison; check before quoting its outputs in the report.
-- Does the lecturer accept a fine-tuned third-party model as a "local model"?
 - Test phone: brand, RAM, chipset.
 - Where to recruit 5+ target users.

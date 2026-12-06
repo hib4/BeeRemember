@@ -15,7 +15,6 @@ Phase 0 (this repository) is done when the skeleton is pushed.
 - Choose `openai/whisper-small` as the base model, `openai/whisper-base` as fallback. Record model card links and licenses.
 - Record a small evaluation set of simulated Indonesian interviews with written consent from everyone recorded (one-on-one quiet, noisy, code-mixed, FGD). Transcribe them by hand as references. Store only in `data/` (gitignored).
 - Write the text normalization rules in `eval/normalization.md` and freeze them.
-- Ask the lecturer whether a fine-tuned third-party model counts as a "local model". Record the answer in `docs/decisions.md`.
 
 **Exit criteria**
 - Every chosen dataset downloads with a working command, and its license is recorded.
@@ -96,7 +95,7 @@ Phase 0 (this repository) is done when the skeleton is pushed.
 - Analyze usability, recognition, and latency problems and link them to Phase 4 and 5 results.
 
 **Exit criteria**
-- At least 5 real target users completed the tasks. Every complaint is fixed or listed as a limitation. If fewer than 5 are reachable, the lecturer approved the lower number in writing.
+- At least 5 real target users completed the tasks. Every complaint is fixed or listed as a limitation.
 
 ## Phase 8: Report
 

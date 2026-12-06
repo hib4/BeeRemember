@@ -38,8 +38,6 @@ Out of scope: automatic speaker diarization, cloud processing, iOS (unless time 
 4. After every working step: run it yourself and commit.
 5. Record decisions in `docs/decisions.md` so a new agent session can pick up where the last one stopped.
 
-You must be able to explain everything the agent writes. The lecturer can ask about any part of it at the demo.
-
 ## Status
 
 Phase: 0 (repository set up). Update this line as phases finish.
