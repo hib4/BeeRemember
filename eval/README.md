@@ -17,7 +17,7 @@ eval/
     latency_template.csv    # one row per measured clip or session
 ```
 
-The test set is ASR-IndoCSC (MagicHub, CC BY-NC-ND 4.0), kept on Drive in `datasets/indocsc/` and never in this repo; see `docs/decisions.md`. It is never used for training. Results files may quote a few short error examples, but never audio or whole transcripts.
+The test set is ASR-IndoCSC (MagicHub, CC BY-NC-ND 4.0), kept on Drive in `datasets/indocsc/` and never in this repo; see `docs/decisions.md`. It is never used for training. Do not quote its transcript text in results files or the report (its README forbids reproducing any part without permission; see `docs/decisions.md`). Describe errors by type and count instead.
 
 ## Rules
 

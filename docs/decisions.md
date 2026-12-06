@@ -84,11 +84,19 @@ How to download it again (manual):
 2. Download the zip and upload it unchanged to Drive `MyDrive/BeeRemember/datasets/indocsc/` (the only `.zip` there). The uploaded file is `Indonesian_Conversational_Speech_Corpus.zip`.
 3. Run cells 1, 2, 4, 9c, 10 and 11 of `model/train/00_colab_setup.ipynb`. Cell 9c must print `[IndoCSC] OK`, and its SHA-256 must match the one recorded here.
 
-Our check (cell 9c): not run yet. Fill in from its output: archive bytes, SHA-256, wav count, hours, formats, transcript format.
+Our check (cell 9c of `model/train/00_colab_setup.ipynb`, run in Colab on 2026-12-06; output read from the notebook the user saved locally): `[IndoCSC] OK`.
+
+- Archive: `Indonesian_Conversational_Speech_Corpus.zip`, 337,407,463 bytes, SHA-256 `eea4e68ed3200c3d28c875844cf6adf41b6477c3a49834487fcb6a889eb25013`.
+- 31 files: 14 WAV, 14 TXT transcripts (one per WAV, none missing), plus `README.txt`, `SPKINFO.txt`, `AUDIOINFO.txt`. All WAV files are 16000 Hz, 1 channel, 16 bit.
+- Each conversation has **two WAV files, one per speaker** (`GroupID_ConversationID_0_SpeakerID.wav`). 14 files = 7 conversations (5 of about 20.2 min, 2 of about 23.3 min). Sum of all WAV durations: 4.91 h; actual conversation time is about half of that (about 2.5 h, from the per-file minutes). The page's 4.54 h is lower than 4.91 h; the reason is not known (perhaps only transcribed speech is counted).
+- 4 speakers (2 pairs), listed in `SPKINFO.txt` as aged 21 to 25, all from Solo, Central Java, recorded on OPPO A9 and HUAWEI P9 phones. Topics in `AUDIOINFO.txt` include Family, Food and Movies/TV.
+- Transcript format: one line per segment, `[start,end]<TAB>SPEAKER_ID<TAB>gender<TAB>text`, times in seconds. The first sample lines show informal speech with some Javanese words, so it is not purely standard Indonesian.
+- `README.txt` in the archive: "the data are for your personal and non-commercial use. No part of the data may be distributed or reproduced in any form or any means without permission from the copyright holder." This is stricter than the page's CC BY-NC-ND label: do not quote its transcripts in results files or the report without checking first (see open questions).
+- Notes for Phase 4: score each speaker's WAV against its own TXT, segment by segment, using the timestamps. Only 4 young speakers from one city, so results say little about other accents; state this as a limitation.
 
 ## Open questions
 
-- ASR-IndoCSC: run notebook cell 9c on the uploaded zip and record its SHA-256 and counts above.
+- ASR-IndoCSC: may the report quote short transcript examples for error analysis? Its README forbids reproducing any part without permission (open@magicdatatech.com). Until answered, describe errors without quoting its text.
 - Noise source for the Phase 4 noise condition (and its license).
 - cahya/whisper-small-id: the card says only "cc" with no version. Fine for a private comparison; check before quoting its outputs in the report.
 - Test phone: brand, RAM, chipset.
