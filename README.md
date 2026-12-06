@@ -1,0 +1,45 @@
+# BeeRemember
+
+Real-time, on-device transcription of Indonesian interviews and focus group discussions (FGDs), built for university students doing thesis, research, or student press interviews.
+
+Final project for COMP6822001 Speech Recognition (BINUS, odd term 2026/2027).
+
+## Goal
+
+- An Android app (Flutter) that shows partial and final transcripts **while people are speaking**.
+- Speech recognition runs **locally on the phone** with whisper.cpp. No external speech-to-text API, ever.
+- A Whisper model fine-tuned for Indonesian, compared against a baseline with WER, CER, and latency.
+- User testing with at least 5 real target users.
+- A technical report (8 sections) and an AI declaration.
+
+## Scope
+
+In scope: Indonesian ASR model fine-tuning and evaluation, ggml export and quantization, Flutter app with live transcript, manual speaker buttons, timestamps, review and export, user testing, report.
+
+Out of scope: automatic speaker diarization, cloud processing, iOS (unless time allows), the optional local LLM summary (only after everything else is done).
+
+## Repository layout
+
+| Folder | What goes there |
+|---|---|
+| `docs/` | Concept summary, phase plan, decision log |
+| `data/` | Rules for datasets and recordings. Audio and personal data are never committed |
+| `model/` | Fine-tuning (`train/`) and ggml export and quantization (`export/`) |
+| `eval/` | WER, CER, and latency scripts, and results tables |
+| `app/` | The Flutter app (created in Phase 6) |
+| `user-testing/` | Test protocol, questionnaire, anonymized results |
+| `report/` | Technical report sections and AI declaration |
+
+## How to use this repo with an AI agent
+
+1. Open the repo in your agent (Claude Code, Codex, Cursor, or similar). It reads `AGENTS.md` (Claude Code reads `CLAUDE.md`, which imports it).
+2. Work **one phase at a time** from `docs/phases.md`. Start a prompt with: "We are in Phase N. Read AGENTS.md and docs/phases.md, then do task X."
+3. Ask the agent to stop at each phase's exit criteria and show you the evidence (output, logs, files).
+4. After every working step: run it yourself and commit.
+5. Record decisions in `docs/decisions.md` so a new agent session can pick up where the last one stopped.
+
+You must be able to explain everything the agent writes. The lecturer can ask about any part of it at the demo.
+
+## Status
+
+Phase: 0 (repository set up). Update this line as phases finish.

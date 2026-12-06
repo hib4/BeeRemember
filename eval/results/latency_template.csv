@@ -1,0 +1,1 @@
+date,run_id,device,model_file,condition,clip_or_session_id,audio_duration_s,time_to_first_partial_s,finalization_delay_s,processing_time_s,rtf,peak_ram_mb,notes
