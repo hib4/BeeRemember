@@ -40,4 +40,7 @@ Out of scope: automatic speaker diarization, cloud processing, iOS (unless time 
 
 ## Status
 
-Phase: 0 (repository set up). Update this line as phases finish.
+Phase: 1 in progress. Update this line as phases finish.
+
+- Done: FLEURS, whisper-small, whisper-base and cahya/whisper-small-id downloaded with licenses recorded; Common Voice 27.0 Indonesian uploaded and its license recorded; normalization rules frozen.
+- Waiting for: running notebook cell 9b on the Common Voice archive (SHA-256 and counts into `docs/decisions.md`); the interview test set recordings and their reference transcripts.
