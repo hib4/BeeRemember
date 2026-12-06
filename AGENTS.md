@@ -13,7 +13,7 @@ BeeRemember is a Flutter Android app that transcribes Indonesian interviews in r
 3. **No fake users.** Never generate user responses, feedback, interview transcripts, or questionnaire answers. User-testing data comes only from real people.
 4. **Verify before claiming.** Do not say something works until you ran it and saw it work. Show the command and the output. If you could not run it (no device, no GPU, missing file), say so plainly.
 5. **Check current docs.** APIs and versions change. Before using a library, package, or tool (whisper.cpp, whisper_cpp_flutter_plus, Hugging Face transformers and datasets, Flutter), check its current documentation and pin the version you used.
-6. **Small steps.** Do one task at a time, make it work, then stop. Commit after each working step with a clear message. Do not bundle unrelated changes.
+6. **Small steps.** Do one task at a time, make it work, then stop. Do not run `git commit` (or push); leave changes uncommitted for the user to review and commit. Do not bundle unrelated changes.
 7. **Protect personal data.** Never commit audio, raw recordings, real transcripts of interviews, names of participants, or consent forms. See `data/README.md`.
 
 ## Technology choices (decided)
