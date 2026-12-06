@@ -12,6 +12,8 @@ One entry per decision, newest at the bottom. Agents: read this before changing 
 | 2026-12-06 | Use FLEURS `id_id` in its Parquet form (`parquet-data/id_id/*`), pinned to revision `70bb2e84b976b7e960aa89f1c648e09c59f894dd` | These are the files the dataset card's `id_id` config points to; they load with `datasets` without a loading script, and pinning makes reruns identical | Hiba (approved plan) |
 | 2026-12-06 | Download only safetensors weights for openai/whisper-small and whisper-base (skip duplicate `pytorch_model.bin`, TF and Flax files) | Same weights in other formats; saves about 3 GB of Drive space | Hiba (approved plan) |
 | 2026-12-06 | cahya/whisper-small-id kept for comparison only, never as our model | Its model card says it was fine-tuned on Common Voice, Magic Data, TITML and google/fleurs, so its scores on FLEURS or Common Voice test data are not a fair comparison | Hiba (approved plan) |
+| 2026-12-06 | Common Voice Scripted Speech 27.0 Indonesian is downloaded by hand from Mozilla Data Collective (MDC) and uploaded to Drive; the notebook only checks the archive (cell 9b), it does not download it | Hiba's choice. MDC needs an account and acceptance of the dataset terms before download. Manual steps are below; the SHA-256 recorded by cell 9b identifies the exact file | Hiba |
+| 2026-12-06 | TITML-IDN is not used | Its NII page says "For research purpose only" and it ships on 1 DVD through an application. Common Voice (CC0-1.0) and FLEURS (CC-BY-4.0) are enough for Phase 2 | Agent, Hiba to confirm |
 
 ## Downloaded sources
 
@@ -25,12 +27,32 @@ Downloaded with `model/train/00_colab_setup.ipynb` in Colab to Google Drive `MyD
 | cahya/whisper-small-id (comparison only) | Drive `models/cahya-whisper-small-id` | `fe26a483c5856c771264e35c96e65fb64e39ca46` | 924.2 MiB | "cc" on the card, version not stated | OK |
 | ggml-org/whisper.cpp | Colab `/content/whisper.cpp` (not persistent) | `197887742188b0ca0368e350b6815e57a80e1375` | 50.6 MiB | MIT | OK |
 | snakers4/silero-vad | Colab `/content/silero-vad` (not persistent) | `446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4` | 40.0 MiB | MIT (LICENSE file; the README badge text says CC BY-NC) | OK |
-| Common Voice Indonesian | Drive `datasets/common_voice_id` (manual upload) | not recorded | not recorded | not recorded | not downloaded by the notebook |
+| Common Voice Scripted Speech 27.0 Indonesian | Drive `datasets/common_voice_id` (manual upload) | MDC dataset `cmu5wcato00cknq07yjnu14e0`; SHA-256: not run yet (cell 9b) | not run yet (cell 9b); MDC listing says 1.43 GB | CC0-1.0 | uploaded, check not run yet |
+
+## Common Voice Scripted Speech 27.0 Indonesian
+
+Read from the MDC page https://mozilladatacollective.com/datasets/cmu5wcato00cknq07yjnu14e0 on 2026-12-06. These are the listing's own numbers, not our measurements; our counts come from cell 9b.
+
+- Title: "Common Voice Scripted Speech 27.0 - Indonesian". Steward: Mozilla Common Voice. Release date on the page: 9/17/2026.
+- License: Creative Commons Zero v1.0 Universal (CC0-1.0).
+- Terms on the page: "It is forbidden to attempt to determine the identity of speakers in the Common Voice datasets." "It is forbidden to re-host or re-share this dataset." So the Drive folder stays private and the data is never put in this repo or shared.
+- Listing: 60923 clips, 67.53 hours (34.25 hours validated), 678 speakers, MP3, file `common-voice-scripted-speech-27-0-indone-27d20112.tar.gz`, 1.43 GB.
+
+How to download it again (manual, no command, by choice):
+1. Sign in at https://mozilladatacollective.com and open the dataset page above.
+2. Accept the dataset terms and click Download.
+3. Upload the `.tar.gz` unchanged to Drive `MyDrive/BeeRemember/datasets/common_voice_id/` (the only `.tar.gz` there).
+4. Run cells 1, 2, 4, 9b, 10 and 11 of `model/train/00_colab_setup.ipynb`. Cell 9b must print `[CV] OK`, and its SHA-256 must match the one recorded here.
+
+Our check (cell 9b): not run yet. Fill in from its output: archive bytes, SHA-256, mp3 count, rows/speakers/hours per split, speaker overlap between train/dev/test.
+
+## TITML-IDN (not used)
+
+Read from https://research.nii.ac.jp/src/en/TITML-IDN.html on 2026-12-06: Licensing "For research purpose only", "No fee", distribution media "1 DVD", 20 speakers, 16 kHz WAV, DOI 10.32130/src.TITML-IDN. The application process is on the page's "Obtaining" link (not read). Not needed while Common Voice and FLEURS are available.
 
 ## Open questions
 
-- Can Common Voice Indonesian be downloaded from Mozilla Data Collective? License?
-- TITML-IDN license, if used as fallback.
+- Common Voice: run notebook cell 9b on the uploaded archive and record its SHA-256 and counts above.
 - cahya/whisper-small-id: the card says only "cc" with no version. Fine for a private comparison; check before quoting its outputs in the report.
 - Test phone: brand, RAM, chipset.
 - Where to recruit 5+ target users.
