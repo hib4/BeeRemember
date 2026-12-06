@@ -14,6 +14,7 @@ One entry per decision, newest at the bottom. Agents: read this before changing 
 | 2026-12-06 | cahya/whisper-small-id kept for comparison only, never as our model | Its model card says it was fine-tuned on Common Voice, Magic Data, TITML and google/fleurs, so its scores on FLEURS or Common Voice test data are not a fair comparison | Hiba (approved plan) |
 | 2026-12-06 | Common Voice Scripted Speech 27.0 Indonesian is downloaded by hand from Mozilla Data Collective (MDC) and uploaded to Drive; the notebook only checks the archive (cell 9b), it does not download it | Hiba's choice. MDC needs an account and acceptance of the dataset terms before download. Manual steps are below; the SHA-256 recorded by cell 9b identifies the exact file | Hiba |
 | 2026-12-06 | TITML-IDN is not used | Its NII page says "For research purpose only" and it ships on 1 DVD through an application. Common Voice (CC0-1.0) and FLEURS (CC-BY-4.0) are enough for Phase 2 | Agent, Hiba to confirm |
+| 2026-12-06 | Text normalization frozen (`eval/normalization.md`, `eval/scripts/normalize.py`): lowercase, punctuation removed except word-internal hyphen/apostrophe, numbers to Indonesian words, fillers removed, false starts removed, repeats kept, fixed abbreviation map, `[...]`/`(...)` tags removed | Same rules for every model and condition; fillers removed because Whisper drops them and they do not matter to the user | Hiba |
 
 ## Downloaded sources
 

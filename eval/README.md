@@ -7,7 +7,10 @@ Answers two questions from the brief: how accurate is the system (WER, CER), and
 ```
 eval/
   normalization.md          # frozen text normalization rules, used for every number
+  requirements.txt          # pinned packages for the eval scripts
   scripts/
+    normalize.py            # normalize(text): the rules of normalization.md in code
+    test_normalize.py       # hand-written examples per rule (pytest)
     wer.py                  # WER and CER over a manifest (placeholder)
   results/
     RESULTS_TEMPLATE.md     # copy per run: YYYY-MM-DD_<model>_<condition>.md

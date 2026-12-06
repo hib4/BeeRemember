@@ -1,0 +1,3 @@
+# Evaluation dependencies (pinned). Install: python3 -m venv .venv && .venv/bin/pip install -r eval/requirements.txt
+num2words==0.5.14
+pytest==9.2.0
