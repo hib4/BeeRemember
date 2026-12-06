@@ -28,7 +28,7 @@ Downloaded with `model/train/00_colab_setup.ipynb` in Colab to Google Drive `MyD
 | cahya/whisper-small-id (comparison only) | Drive `models/cahya-whisper-small-id` | `fe26a483c5856c771264e35c96e65fb64e39ca46` | 924.2 MiB | "cc" on the card, version not stated | OK |
 | ggml-org/whisper.cpp | Colab `/content/whisper.cpp` (not persistent) | `197887742188b0ca0368e350b6815e57a80e1375` | 50.6 MiB | MIT | OK |
 | snakers4/silero-vad | Colab `/content/silero-vad` (not persistent) | `446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4` | 40.0 MiB | MIT (LICENSE file; the README badge text says CC BY-NC) | OK |
-| Common Voice Scripted Speech 27.0 Indonesian | Drive `datasets/common_voice_id` (manual upload) | MDC dataset `cmu5wcato00cknq07yjnu14e0`; SHA-256: not run yet (cell 9b) | not run yet (cell 9b); MDC listing says 1.43 GB | CC0-1.0 | uploaded, check not run yet |
+| Common Voice Scripted Speech 27.0 Indonesian (`cv-corpus-27.0-2026-09-11/id`) | Drive `datasets/common_voice_id` (manual upload) | MDC dataset `cmu5wcato00cknq07yjnu14e0`; archive SHA-256 `d25a6b734ed0e317515eb1264fa03a925a4638aa12f275abb31637e8504d28fa` | 1,531,290,920 bytes (1.4 GiB) | CC0-1.0 | OK (cell 9b) |
 
 ## Common Voice Scripted Speech 27.0 Indonesian
 
@@ -45,7 +45,25 @@ How to download it again (manual, no command, by choice):
 3. Upload the `.tar.gz` unchanged to Drive `MyDrive/BeeRemember/datasets/common_voice_id/` (the only `.tar.gz` there).
 4. Run cells 1, 2, 4, 9b, 10 and 11 of `model/train/00_colab_setup.ipynb`. Cell 9b must print `[CV] OK`, and its SHA-256 must match the one recorded here.
 
-Our check (cell 9b): not run yet. Fill in from its output: archive bytes, SHA-256, mp3 count, rows/speakers/hours per split, speaker overlap between train/dev/test.
+Our check (cell 9b of `model/train/00_colab_setup.ipynb`, run in Colab on 2026-12-06; output read from the notebook the user saved locally). Hours are summed from the archive's `clip_durations.tsv`.
+
+- Archive: `Common Voice Scripted Speech 27.0 - Indonesian.tar.gz`, 1,531,290,920 bytes, SHA-256 `d25a6b734ed0e317515eb1264fa03a925a4638aa12f275abb31637e8504d28fa`.
+- 60,935 archive members, 60,923 mp3 files (matches the listing's 60923 clips). No unsafe member names. Corpus folder `cv-corpus-27.0-2026-09-11/id/`.
+- No rows without an mp3 or without a duration, in any split.
+- Speakers shared between splits: train-dev 0, train-test 0, dev-test 0.
+
+| Split | Rows | Speakers | Hours |
+|---|---|---|---|
+| train | 4,999 | 4 | 7.73 |
+| dev | 3,497 | 44 | 4.03 |
+| test | 3,711 | 419 | 4.27 |
+| validated | 30,901 | 470 | 36.40 |
+| invalidated | 2,835 | 192 | 2.76 |
+| other | 27,187 | 488 | 28.37 |
+
+Notes for Phase 2 (observations, nothing decided yet):
+- validated + invalidated + other = 67.53 h, the same as the listing's total. Our validated sum (36.40 h) is higher than the listing's "34.25 hours validated"; the reason is not known.
+- The official `train` split has only 4 speakers (7.73 h). Training on it alone would give little speaker variety. The validated clips of speakers not in dev or test are a possible larger training set; decide and record this in Phase 2.
 
 ## TITML-IDN (not used)
 
