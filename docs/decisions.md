@@ -15,6 +15,7 @@ One entry per decision, newest at the bottom. Agents: read this before changing 
 | 2026-12-06 | Common Voice Scripted Speech 27.0 Indonesian is downloaded by hand from Mozilla Data Collective (MDC) and uploaded to Drive; the notebook only checks the archive (cell 9b), it does not download it | Hiba's choice. MDC needs an account and acceptance of the dataset terms before download. Manual steps are below; the SHA-256 recorded by cell 9b identifies the exact file | Hiba |
 | 2026-12-06 | TITML-IDN is not used | Its NII page says "For research purpose only" and it ships on 1 DVD through an application. Common Voice (CC0-1.0) and FLEURS (CC-BY-4.0) are enough for Phase 2 | Agent, Hiba to confirm |
 | 2026-12-06 | Text normalization frozen (`eval/normalization.md`, `eval/scripts/normalize.py`): lowercase, punctuation removed except word-internal hyphen/apostrophe, numbers to Indonesian words, fillers removed, false starts removed, repeats kept, fixed abbreviation map, `[...]`/`(...)` tags removed | Same rules for every model and condition; fillers removed because Whisper drops them and they do not matter to the user | Hiba |
+| 2026-12-06 | Evaluation test set: the public ASR-IndoCSC corpus (MagicHub) instead of self-recorded interviews. Evaluation only, never training | Hiba cannot record consented interviews. ASR-IndoCSC is the closest free match found: real spontaneous two-person Indonesian conversation recorded on a phone indoors, and not part of Common Voice or FLEURS. Costs: no real FGD or code-mixed test data (those conditions are reported as not run); the noise condition will be simulated by mixing noise in; fewer speakers than planned | Hiba |
 
 ## Downloaded sources
 
@@ -69,9 +70,26 @@ Notes for Phase 2 (observations, nothing decided yet):
 
 Read from https://research.nii.ac.jp/src/en/TITML-IDN.html on 2026-12-06: Licensing "For research purpose only", "No fee", distribution media "1 DVD", 20 speakers, 16 kHz WAV, DOI 10.32130/src.TITML-IDN. The application process is on the page's "Obtaining" link (not read). Not needed while Common Voice and FLEURS are available.
 
+## ASR-IndoCSC (evaluation test set, never used for training)
+
+Read from the MagicHub page https://magichub.com/datasets/indonesian-conversational-speech-corpus/ on 2026-12-06. These are the page's own numbers; our counts come from notebook cell 9c.
+
+- Title: "ASR-IndoCSC: An Indonesian Conversational Speech Corpus". Publisher: Magic Data Technology (MagicHub).
+- License: the page says "This work is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License" and also shows the label "Magic Data open-source license". Non-commercial use only; adapted audio (for example noise-mixed copies) is not shared with anyone, and the data is never put in this repo.
+- Page: 4.54 hours, "seven conversations between two pairs of speakers", spontaneous themed conversation, recorded on mobile, indoor, 16 kHz 16-bit mono WAV with UTF-8 TXT transcripts, 322 MB. Sign-in needed to download.
+- cahya/whisper-small-id: its card says it was trained on "Magic Data" without naming the set. Its ASR-IndoCSC score may be unfairly high; say so next to its numbers.
+
+How to download it again (manual):
+1. Sign in at https://magichub.com and open the page above.
+2. Download the zip and upload it unchanged to Drive `MyDrive/BeeRemember/datasets/indocsc/` (the only `.zip` there). The uploaded file is `Indonesian_Conversational_Speech_Corpus.zip`.
+3. Run cells 1, 2, 4, 9c, 10 and 11 of `model/train/00_colab_setup.ipynb`. Cell 9c must print `[IndoCSC] OK`, and its SHA-256 must match the one recorded here.
+
+Our check (cell 9c): not run yet. Fill in from its output: archive bytes, SHA-256, wav count, hours, formats, transcript format.
+
 ## Open questions
 
-- Common Voice: run notebook cell 9b on the uploaded archive and record its SHA-256 and counts above.
+- ASR-IndoCSC: run notebook cell 9c on the uploaded zip and record its SHA-256 and counts above.
+- Noise source for the Phase 4 noise condition (and its license).
 - cahya/whisper-small-id: the card says only "cc" with no version. Fine for a private comparison; check before quoting its outputs in the report.
 - Test phone: brand, RAM, chipset.
 - Where to recruit 5+ target users.

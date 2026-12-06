@@ -17,7 +17,7 @@ eval/
     latency_template.csv    # one row per measured clip or session
 ```
 
-Audio and reference transcripts live in `data/interviews/` (gitignored). Results files may include short anonymized error examples only if the speaker consented and no personal information is shown.
+The test set is ASR-IndoCSC (MagicHub, CC BY-NC-ND 4.0), kept on Drive in `datasets/indocsc/` and never in this repo; see `docs/decisions.md`. It is never used for training. Results files may quote a few short error examples, but never audio or whole transcripts.
 
 ## Rules
 

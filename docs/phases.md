@@ -13,12 +13,12 @@ Phase 0 (this repository) is done when the skeleton is pushed.
 **Tasks**
 - Confirm download access and license for each training set: Common Voice Indonesian (now distributed through Mozilla Data Collective, access not yet confirmed), Google FLEURS `id_id`, and TITML-IDN as fallback (check its license).
 - Choose `openai/whisper-small` as the base model, `openai/whisper-base` as fallback. Record model card links and licenses.
-- Record a small evaluation set of simulated Indonesian interviews with written consent from everyone recorded (one-on-one quiet, noisy, code-mixed, FGD). Transcribe them by hand as references. Store only in `data/` (gitignored).
+- Use the public ASR-IndoCSC corpus (MagicHub, spontaneous two-person Indonesian conversation) as the evaluation test set, instead of self-recorded interviews (see `docs/decisions.md`, 2026-12-06). Download it by hand, keep it on Drive only, and never train on it.
 - Write the text normalization rules in `eval/normalization.md` and freeze them.
 
 **Exit criteria**
 - Every chosen dataset downloads with a working command, and its license is recorded.
-- The interview test set exists, has references, and is kept separate from all training data.
+- The evaluation test set (ASR-IndoCSC) is downloaded, checked (notebook cell 9c), its license is recorded, and it is kept separate from all training data.
 - Normalization rules are written down.
 
 ## Phase 2: Fine-tune whisper-small (base as fallback)
@@ -51,9 +51,9 @@ Phase 0 (this repository) is done when the skeleton is pushed.
 **Goal:** honest numbers for accuracy and speed, and an understanding of the errors.
 
 **Tasks**
-- Run on the same interview test set with the same normalization: whisper-base (baseline), your fine-tuned model (unquantized and quantized), and optionally `cahya/whisper-small-id` (note it was trained on Common Voice, so its scores on that set are not fair).
+- Run on the same test set (ASR-IndoCSC) with the same normalization: whisper-base (baseline), your fine-tuned model (unquantized and quantized), and optionally `cahya/whisper-small-id` (note it was trained on Common Voice and on an unnamed "Magic Data" set, so its scores on Common Voice, and possibly on ASR-IndoCSC, are not fair).
 - Compute WER and CER (`eval/scripts/`), and latency or RTF per clip.
-- Run at least one experimental condition, the noise condition, plus the others in `docs/concept.md` if time allows.
+- Run at least one experimental condition, the noise condition (background noise mixed into the ASR-IndoCSC audio at fixed SNRs; the noise source and its license are chosen and recorded here). Code-mixed and FGD conditions have no public test data and are reported as not run.
 - Build the error table (reference, output, error type) and group errors by pattern.
 
 **Exit criteria**

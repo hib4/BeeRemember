@@ -42,5 +42,5 @@ Out of scope: automatic speaker diarization, cloud processing, iOS (unless time 
 
 Phase: 1 in progress. Update this line as phases finish.
 
-- Done: FLEURS, whisper-small, whisper-base and cahya/whisper-small-id downloaded with licenses recorded; Common Voice 27.0 Indonesian uploaded and its license recorded; normalization rules frozen.
-- Waiting for: running notebook cell 9b on the Common Voice archive (SHA-256 and counts into `docs/decisions.md`); the interview test set recordings and their reference transcripts.
+- Done: FLEURS, whisper-small, whisper-base and cahya/whisper-small-id downloaded with licenses recorded; Common Voice 27.0 Indonesian uploaded, checked and its license recorded; normalization rules frozen; ASR-IndoCSC chosen as the evaluation test set and uploaded.
+- Waiting for: running notebook cell 9c on the ASR-IndoCSC zip (SHA-256 and counts into `docs/decisions.md`).
