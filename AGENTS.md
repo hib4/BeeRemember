@@ -39,8 +39,9 @@ Change any of these only after recording the reason in `docs/decisions.md`.
 
 - Decisions and their reasons: `docs/decisions.md`
 - Phase plan and exit criteria: `docs/phases.md`
-- Training code and configs: `model/train/` (Python scripts in `model/train/scripts/`, Colab notebooks in `model/train/notebooks/`, never mixed)
-- Export and quantization: `model/export/`
+- Colab notebooks, all phases: `notebooks/`, named by phase (`01_setup`, `02a_prepare`, `02b_train`, `03_export`, ...). Scripts never go there; notebooks never go next to scripts
+- Training code and configs: `model/train/` (Python scripts in `model/train/scripts/`, configs in `model/train/configs/`)
+- Export and quantization: `model/export/` (scripts in `model/export/scripts/`)
 - Evaluation scripts: `eval/scripts/`; results: `eval/results/`
 - Flutter app: `app/`
 - Report drafts: `report/`

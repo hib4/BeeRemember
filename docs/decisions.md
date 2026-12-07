@@ -21,10 +21,13 @@ One entry per decision, newest at the bottom. Agents: read this before changing 
 | 2026-12-07 | Each Colab notebook carries its own code: `model/train/scripts/build_notebooks.py` copies each script (e.g. `prepare.py`) into a notebook cell, with the script's SHA-256, which the run saves in its record. The `.py` files stay the source and are tested locally; `test_notebooks.py` fails if a notebook is out of date | The Colab runtime cannot see the laptop. Copying code to Drive by hand was rejected, and running code in the Colab kernel from Claude Code (IDE connection) did not respond. A generated cell needs no copying and cannot drift from the tested code | Hiba |
 | 2026-12-07 | Phase 2 training setup (`model/train/scripts/train.py`, `configs/whisper-small.json`): starting settings from the Hugging Face Whisper fine-tuning recipe (lr 1e-5, 500 warmup steps, batch 16, 4000 steps, activation checkpointing, bf16 if the GPU supports it else fp16). Evaluate and save every 1000 steps, keep 2 checkpoints, pick the best by WER on a fixed subset of valid (300 CV dev + 300 FLEURS validation clips, seed 42). Zero-shot whisper-small is scored on the same subset first; the best checkpoint is then scored on all of valid, per source. Audio is decoded with soundfile and resampled to 16 kHz with soxr; data is read with pyarrow into a plain PyTorch Dataset (no `datasets` library) | Recipe values are a known starting point, not tuned. 1000 instead of 500 steps between saves halves the number of multi-GB checkpoint writes to Drive. soundfile/soxr avoid matching torchcodec to Colab's torch version. Pipeline checked locally with openai/whisper-tiny (revision `169d4a4341b33bc18d8881c4b69c2e104e1cc0af`): 2 steps, save, resume (`test_train.py`); its numbers are not results | Agent, Hiba to confirm |
 | 2026-12-07 | `precision: auto` picks bf16 only if the GPU has it in hardware (A100, L4), else fp16 (T4): `torch.cuda.is_bf16_supported(including_emulation=False)` | The first session on a Tesla T4 ran in bf16 because torch's default check also counts emulated bf16 (read in torch 2.15's source), which is much slower than fp16 on a T4. Found from the run log line `training from step 0 to 4000 (bf16, Tesla T4)`. Test: `test_auto_precision_uses_fp16_when_bf16_is_only_emulated` | Agent |
+| 2026-12-07 | Phase 3 export (`model/export/scripts/export.py`): whisper.cpp pinned to release v1.9.6 (commit `96ec4d9823e9d0211944172da35f9f29134af990`) and `openai/whisper` to `86098128c0b4f24f0e2aa2994de830614b474227` (for `mel_filters.npz`). CPU-only build of `whisper-cli` and `whisper-quantize`. Files: f16 (kept for comparison), q8_0, q5_0 | v1.9.6 is the latest release (git tags, read 2026-12-07); Phase 1 had cloned an unpinned master. The quantize program is named `whisper-quantize` at this version (examples/quantize/CMakeLists.txt), not `quantize` as the README says. q8_0 and q5_0 are the types `docs/phases.md` names; the phone test (Phase 5) decides which one the app uses | Agent, Hiba to confirm |
+| 2026-12-07 | The converter gets `vocab.json` and `added_tokens.json` from the base model `models/whisper-small` | `convert-h5-to-ggml.py` reads both, but transformers 5 saves only `tokenizer.json` (seen in the Phase 2 smoke-run output). Fine-tuning does not change the tokenizer; `export.py` refuses to stage unless the fine-tuned `tokenizer.json` has the same vocab and added-token ids (`same_tokenizer`, tested) | Agent |
+| 2026-12-07 | whisper.cpp is run with `-sns` (suppress non-speech tokens) and greedy decoding in the conversion check | transformers suppresses tokens like `[MUSIC]` through `generation_config.suppress_tokens`; without `-sns`, whisper.cpp printed bracket tokens in the smoke test. The same setting should be used in the app (Phase 6) | Agent |
 
 ## Downloaded sources
 
-Downloaded with `model/train/notebooks/01_setup.ipynb` in Colab to Google Drive `MyDrive/BeeRemember/`. Summary output received 2026-12-06. The exact run date, library versions and per-file byte counts are in `MyDrive/BeeRemember/datasets/README.md` and in each folder's `.download_record.json` on Drive. Sizes below are as printed by that run (binary units). Licenses were checked on each page on 2026-12-06 and read again from the Hub card metadata during the run.
+Downloaded with `notebooks/01_setup.ipynb` in Colab to Google Drive `MyDrive/BeeRemember/`. Summary output received 2026-12-06. The exact run date, library versions and per-file byte counts are in `MyDrive/BeeRemember/datasets/README.md` and in each folder's `.download_record.json` on Drive. Sizes below are as printed by that run (binary units). Licenses were checked on each page on 2026-12-06 and read again from the Hub card metadata during the run.
 
 | Item | Location | Revision / commit | Size (run output) | License | Status |
 |---|---|---|---|---|---|
@@ -49,9 +52,9 @@ How to download it again (manual, no command, by choice):
 1. Sign in at https://mozilladatacollective.com and open the dataset page above.
 2. Accept the dataset terms and click Download.
 3. Upload the `.tar.gz` unchanged to Drive `MyDrive/BeeRemember/datasets/common_voice_id/` (the only `.tar.gz` there).
-4. Run cells 1, 2, 4, 9b, 10 and 11 of `model/train/notebooks/01_setup.ipynb`. Cell 9b must print `[CV] OK`, and its SHA-256 must match the one recorded here.
+4. Run cells 1, 2, 4, 9b, 10 and 11 of `notebooks/01_setup.ipynb`. Cell 9b must print `[CV] OK`, and its SHA-256 must match the one recorded here.
 
-Our check (cell 9b of `model/train/notebooks/01_setup.ipynb`, run in Colab on 2026-12-06; output read from the notebook the user saved locally). Hours are summed from the archive's `clip_durations.tsv`.
+Our check (cell 9b of `notebooks/01_setup.ipynb`, run in Colab on 2026-12-06; output read from the notebook the user saved locally). Hours are summed from the archive's `clip_durations.tsv`.
 
 - Archive: `Common Voice Scripted Speech 27.0 - Indonesian.tar.gz`, 1,531,290,920 bytes, SHA-256 `d25a6b734ed0e317515eb1264fa03a925a4638aa12f275abb31637e8504d28fa`.
 - 60,935 archive members, 60,923 mp3 files (matches the listing's 60923 clips). No unsafe member names. Corpus folder `cv-corpus-27.0-2026-09-11/id/`.
@@ -87,9 +90,9 @@ Read from the MagicHub page https://magichub.com/datasets/indonesian-conversatio
 How to download it again (manual):
 1. Sign in at https://magichub.com and open the page above.
 2. Download the zip and upload it unchanged to Drive `MyDrive/BeeRemember/datasets/indocsc/` (the only `.zip` there). The uploaded file is `Indonesian_Conversational_Speech_Corpus.zip`.
-3. Run cells 1, 2, 4, 9c, 10 and 11 of `model/train/notebooks/01_setup.ipynb`. Cell 9c must print `[IndoCSC] OK`, and its SHA-256 must match the one recorded here.
+3. Run cells 1, 2, 4, 9c, 10 and 11 of `notebooks/01_setup.ipynb`. Cell 9c must print `[IndoCSC] OK`, and its SHA-256 must match the one recorded here.
 
-Our check (cell 9c of `model/train/notebooks/01_setup.ipynb`, run in Colab on 2026-12-06; output read from the notebook the user saved locally): `[IndoCSC] OK`.
+Our check (cell 9c of `notebooks/01_setup.ipynb`, run in Colab on 2026-12-06; output read from the notebook the user saved locally): `[IndoCSC] OK`.
 
 - Archive: `Indonesian_Conversational_Speech_Corpus.zip`, 337,407,463 bytes, SHA-256 `eea4e68ed3200c3d28c875844cf6adf41b6477c3a49834487fcb6a889eb25013`.
 - 31 files: 14 WAV, 14 TXT transcripts (one per WAV, none missing), plus `README.txt`, `SPKINFO.txt`, `AUDIOINFO.txt`. All WAV files are 16000 Hz, 1 channel, 16 bit.
@@ -101,7 +104,7 @@ Our check (cell 9c of `model/train/notebooks/01_setup.ipynb`, run in Colab on 20
 
 ## Phase 2 training data (`datasets/prepared/v1`)
 
-Built by `model/train/notebooks/02a_prepare.ipynb` (code of `model/train/scripts/prepare.py`, SHA-256 `78ce2ada98f997089fd565a80389ae669f920dc1aa04ffc0f94106288060834f`) on Colab, 2026-12-06 17:14 UTC, in 218 s. Versions: python 3.13.16, pyarrow 26.0.1, soundfile 0.14.0. Numbers copied from cell 5's output (`prep_record.json` on Drive).
+Built by `notebooks/02a_prepare.ipynb` (code of `model/train/scripts/prepare.py`, SHA-256 `78ce2ada98f997089fd565a80389ae669f920dc1aa04ffc0f94106288060834f`) on Colab, 2026-12-06 17:14 UTC, in 218 s. Versions: python 3.13.16, pyarrow 26.0.1, soundfile 0.14.0. Numbers copied from cell 5's output (`prep_record.json` on Drive).
 
 | Split | Source | Clips | Hours | Speakers |
 |---|---|---|---|---|
@@ -120,7 +123,7 @@ Built by `model/train/notebooks/02a_prepare.ipynb` (code of `model/train/scripts
 
 ## Phase 2 training run (`whisper-small-id-v1`)
 
-Run by `model/train/notebooks/02b_train.ipynb` on Colab (Tesla T4, 15360 MiB). Numbers copied from cell 7's output (`run_record.json` on Drive, in `checkpoints/whisper-small-id-v1/` and `models/whisper-small-id-v1/`).
+Run by `notebooks/02b_train.ipynb` on Colab (Tesla T4, 15360 MiB). Numbers copied from cell 7's output (`run_record.json` on Drive, in `checkpoints/whisper-small-id-v1/` and `models/whisper-small-id-v1/`).
 
 - Code: `train.py` SHA-256 `053a206a7f9f82bbc02959ea3fa9b465202f6bcbbad3d95400a5d73b2965fda1`, `normalize.py` `f00ff0a927efa4fbf1e180c436e1910d11c59dc131ae3670183e3c0f2a3d2915`, `configs/whisper-small.json` `10eb2c2a13f94106a7cd77e565f8d44a534cd973ed2fc4afcb9800ba74ee6bc7` (all equal to the files in git on 2026-12-07).
 - Versions (last session): python 3.13.16, torch 2.14.1+cu130, transformers 5.26.0, accelerate 1.16.0, pyarrow 26.0.1, soundfile 0.14.0, soxr 1.2.0, jiwer 4.0.0, num2words 0.5.14, numpy 2.4.6.
@@ -143,8 +146,20 @@ Run by `model/train/notebooks/02b_train.ipynb` on Colab (Tesla T4, 15360 MiB). N
 
 Drive space: a whisper-small checkpoint that includes the optimizer state is expected to take a few GB (a guess from the model's parameter count, not a measurement), and up to 2 checkpoints are kept. The real size is recorded after the first save.
 
+## Phase 3 export (`whisper-small-id-v1-ggml`)
+
+Run by `notebooks/03_export.ipynb` on Colab (2 CPU cores), record written 2026-12-07 10:07 UTC after 2765 s. Numbers copied from cell 7's output (`export_record.json` on Drive, `models/whisper-small-id-v1-ggml/`). Details and commands: `model/export/README.md`.
+
+- Code: `export.py` SHA-256 `ad42107fe5ceee037e6d4e6aafdebfe7c94dd95eec45de7276f7ef8614244aee`. Equal to `model/export/scripts/export.py` in this repo (checked by hashing). `train.py` `053a206a…` and `normalize.py` `f00ff0a9…` as in Phase 2.
+- Tools: whisper.cpp v1.9.6 `96ec4d9823e9d0211944172da35f9f29134af990` (CPU build), `openai/whisper` `86098128c0b4f24f0e2aa2994de830614b474227`, cmake 3.31.10; python 3.13.16, torch 2.14.1+cu130, transformers 5.26.0.
+- Files: f16 487,601,984 B, q8_0 264,464,624 B, q5_0 175,209,680 B. All three load in `whisper-cli` (ftype 1, 7, 8) and give output for 50 of 50 clips.
+- Conversion check, 25 CV dev + 25 FLEURS validation clips, greedy: transformers 12.40% WER, f16 12.40% (96% of clips identical to transformers), q8_0 13.02% (90%), q5_0 12.71% (70%). This only shows the conversion is correct and quantization costs little; it is not an evaluation (Phase 4, ASR-IndoCSC). 50 clips cannot rank q8_0 against q5_0.
+- Exit criterion met: the quantized files load in whisper.cpp and give sensible Indonesian transcripts (example in `model/export/README.md`).
+- The Colab connection from VS Code dropped during the run; the runtime kept going and finished. Rerunning the notebook afterwards printed "already complete" for cell 6, so the notebook no longer shows that run's log; the record on Drive has it.
+
 ## Open questions
 
+- `whisper_cpp_flutter_plus`: check that the version we pin loads q8_0 and q5_0 ggml files made with whisper.cpp v1.9.6 (Phase 5/6).
 - ASR-IndoCSC: may the report quote short transcript examples for error analysis? Its README forbids reproducing any part without permission (open@magicdatatech.com). Until answered, describe errors without quoting its text.
 - Noise source for the Phase 4 noise condition (and its license).
 - cahya/whisper-small-id: the card says only "cc" with no version. Fine for a private comparison; check before quoting its outputs in the report.

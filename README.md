@@ -40,7 +40,7 @@ Out of scope: automatic speaker diarization, cloud processing, iOS (unless time 
 
 ## Status
 
-Phase: 3 next (export to ggml). Phase 2 done 2026-12-07 (whisper-small-id-v1, 12.57% WER on validation). Phase 1 done 2026-12-06. Update this line as phases finish.
+Phase: 4 next (evaluate). Phase 3 done 2026-12-07 (ggml f16, q8_0 and q5_0 load in whisper.cpp v1.9.6; q5_0 is 167 MiB). Phase 2 done 2026-12-07 (whisper-small-id-v1, 12.57% WER on validation). Phase 1 done 2026-12-06. Update this line as phases finish.
 
 Compute and storage: all model work runs on Colab Pro from VS Code (Google Colab extension). All datasets, prepared data, checkpoints and run logs live on Google Drive `MyDrive/BeeRemember/`, never in git. See `model/train/README.md`.
 

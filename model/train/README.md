@@ -14,19 +14,16 @@ Details and caveats: `docs/decisions.md`, "Phase 2 training run".
 
 | Path | What |
 |---|---|
-| `notebooks/01_setup.ipynb` | Downloads and dataset checks (Phase 1) |
-| `notebooks/02a_prepare.ipynb` | Builds train/valid data on Drive (code from `prepare.py`) |
-| `notebooks/02b_train.ipynb` | Fine-tunes whisper-small, resumable (code from `train.py`, `normalize.py`, config) |
 | `scripts/prepare.py` | Data preparation |
 | `scripts/train.py` | Fine-tuning, evaluation, run record |
-| `scripts/build_notebooks.py` | Copies scripts and configs into the notebooks |
+| `scripts/build_notebooks.py` | Copies scripts and configs into the notebooks in `/notebooks` (all phases) |
 | `scripts/test_*.py` | Tests, run locally |
 | `configs/whisper-small.json` | Training settings |
 | `requirements.txt` | Pinned packages |
 
-Notebook names start with their phase number (01 = Phase 1; 02a, 02b = Phase 2, run in that order).
+The Colab notebooks (`01_setup`, `02a_prepare`, `02b_train`) are in `/notebooks`, see `notebooks/README.md`.
 
-Edit the `.py`, then rebuild the notebooks. Never edit a generated cell. A rebuild keeps the outputs of cells whose code did not change.
+Edit the `.py`, then rebuild the notebooks. Never edit a generated cell. A rebuild never deletes cell outputs.
 
 ```
 .venv/bin/python model/train/scripts/build_notebooks.py
