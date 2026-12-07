@@ -101,7 +101,7 @@ Our check (cell 9c of `model/train/notebooks/01_setup.ipynb`, run in Colab on 20
 
 ## Phase 2 training data (`datasets/prepared/v1`)
 
-Built by `model/train/notebooks/02_prepare.ipynb` (code of `model/train/scripts/prepare.py`, SHA-256 `78ce2ada98f997089fd565a80389ae669f920dc1aa04ffc0f94106288060834f`) on Colab, 2026-12-06 17:14 UTC, in 218 s. Versions: python 3.13.16, pyarrow 26.0.1, soundfile 0.14.0. Numbers copied from cell 5's output (`prep_record.json` on Drive).
+Built by `model/train/notebooks/02a_prepare.ipynb` (code of `model/train/scripts/prepare.py`, SHA-256 `78ce2ada98f997089fd565a80389ae669f920dc1aa04ffc0f94106288060834f`) on Colab, 2026-12-06 17:14 UTC, in 218 s. Versions: python 3.13.16, pyarrow 26.0.1, soundfile 0.14.0. Numbers copied from cell 5's output (`prep_record.json` on Drive).
 
 | Split | Source | Clips | Hours | Speakers |
 |---|---|---|---|---|
@@ -120,7 +120,7 @@ Built by `model/train/notebooks/02_prepare.ipynb` (code of `model/train/scripts/
 
 ## Phase 2 training run (`whisper-small-id-v1`)
 
-Run by `model/train/notebooks/03_train.ipynb` on Colab (Tesla T4, 15360 MiB). Numbers copied from cell 7's output (`run_record.json` on Drive, in `checkpoints/whisper-small-id-v1/` and `models/whisper-small-id-v1/`).
+Run by `model/train/notebooks/02b_train.ipynb` on Colab (Tesla T4, 15360 MiB). Numbers copied from cell 7's output (`run_record.json` on Drive, in `checkpoints/whisper-small-id-v1/` and `models/whisper-small-id-v1/`).
 
 - Code: `train.py` SHA-256 `053a206a7f9f82bbc02959ea3fa9b465202f6bcbbad3d95400a5d73b2965fda1`, `normalize.py` `f00ff0a927efa4fbf1e180c436e1910d11c59dc131ae3670183e3c0f2a3d2915`, `configs/whisper-small.json` `10eb2c2a13f94106a7cd77e565f8d44a534cd973ed2fc4afcb9800ba74ee6bc7` (all equal to the files in git on 2026-12-07).
 - Versions (last session): python 3.13.16, torch 2.14.1+cu130, transformers 5.26.0, accelerate 1.16.0, pyarrow 26.0.1, soundfile 0.14.0, soxr 1.2.0, jiwer 4.0.0, num2words 0.5.14, numpy 2.4.6.

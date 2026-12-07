@@ -15,8 +15,8 @@ Details and caveats: `docs/decisions.md`, "Phase 2 training run".
 | Path | What |
 |---|---|
 | `notebooks/01_setup.ipynb` | Downloads and dataset checks (Phase 1) |
-| `notebooks/02_prepare.ipynb` | Builds train/valid data on Drive (code from `prepare.py`) |
-| `notebooks/03_train.ipynb` | Fine-tunes whisper-small, resumable (code from `train.py`, `normalize.py`, config) |
+| `notebooks/02a_prepare.ipynb` | Builds train/valid data on Drive (code from `prepare.py`) |
+| `notebooks/02b_train.ipynb` | Fine-tunes whisper-small, resumable (code from `train.py`, `normalize.py`, config) |
 | `scripts/prepare.py` | Data preparation |
 | `scripts/train.py` | Fine-tuning, evaluation, run record |
 | `scripts/build_notebooks.py` | Copies scripts and configs into the notebooks |
@@ -24,7 +24,9 @@ Details and caveats: `docs/decisions.md`, "Phase 2 training run".
 | `configs/whisper-small.json` | Training settings |
 | `requirements.txt` | Pinned packages |
 
-Edit the `.py`, then rebuild the notebooks. Never edit a generated cell.
+Notebook names start with their phase number (01 = Phase 1; 02a, 02b = Phase 2, run in that order).
+
+Edit the `.py`, then rebuild the notebooks. Never edit a generated cell. A rebuild keeps the outputs of cells whose code did not change.
 
 ```
 .venv/bin/python model/train/scripts/build_notebooks.py

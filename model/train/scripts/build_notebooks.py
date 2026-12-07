@@ -3,7 +3,10 @@
 Colab cannot see this laptop, so each notebook carries its own code. The .py/.json files stay the
 source (they are tested); never edit a generated cell in a notebook. After changing a script or config:
     .venv/bin/python model/train/scripts/build_notebooks.py
-test_notebooks.py fails if a notebook is out of date.
+test_notebooks.py fails if a notebook is out of date. A rebuild keeps the outputs of every cell whose code did
+not change, so the results of past runs stay in the notebook.
+
+Notebook names start with the phase number: 01_ is Phase 1, 02a_ and 02b_ are Phase 2 (run in that order).
 """
 import hashlib
 import json
@@ -79,7 +82,7 @@ def notebook(cells):
 def prepare_notebook():
     return notebook([
         cell('markdown', 'p00', """
-# 02 Prepare: build the training data (Phase 2)
+# 02a Prepare: build the training data (Phase 2)
 
 - Output: Drive `datasets/prepared/v1/`. Runs once; skipped if already done.
 - Cell 3 is generated from `scripts/prepare.py` by `scripts/build_notebooks.py`. Edit the .py, not the cell.
@@ -104,9 +107,9 @@ print(json.dumps({k: record[k] for k in ['date_utc', 'train', 'valid', 'dropped'
 def train_notebook():
     return notebook([
         cell('markdown', 't00', """
-# 03 Train: fine-tune whisper-small (Phase 2)
+# 02b Train: fine-tune whisper-small (Phase 2)
 
-- GPU runtime. Needs Drive `datasets/prepared/v1/` (from 02) and `models/whisper-small/` (from 01).
+- GPU runtime. Needs Drive `datasets/prepared/v1/` (from 02a) and `models/whisper-small/` (from 01).
 - Checkpoints: Drive `checkpoints/whisper-small-id-v1/`. After a disconnect, run all cells again; it resumes.
 - Final model: Drive `models/whisper-small-id-v1/`. Record: `run_record.json` in both folders.
 - Cells 3-5 are generated from `scripts/` and `configs/` by `scripts/build_notebooks.py`. Edit those, not the cells.
@@ -132,7 +135,28 @@ print(json.dumps({k: record.get(k) for k in ['zeroshot', 'best_checkpoint', 'bes
     ])
 
 
-NOTEBOOK_BUILDERS = {'02_prepare.ipynb': prepare_notebook, '03_train.ipynb': train_notebook}
+NOTEBOOK_BUILDERS = {'02a_prepare.ipynb': prepare_notebook, '02b_train.ipynb': train_notebook}
+
+
+def sources(nb):
+    """What the builder decides: the cells and their code. Outputs and editor metadata are not compared."""
+    return [(c['cell_type'], c.get('id'), ''.join(c['source'])) for c in nb['cells']]
+
+
+def keep_outputs(new, path):
+    """Copy outputs from the notebook on disk into `new` for each code cell whose id and code are unchanged.
+    A cell whose code changed loses its outputs, because they no longer belong to that code."""
+    if not path.exists():
+        return new
+    old = json.loads(path.read_text())
+    old_cells = {c.get('id'): c for c in old['cells']}
+    for c in new['cells']:
+        o = old_cells.get(c['id'])
+        if c['cell_type'] == 'code' and o and ''.join(o['source']) == ''.join(c['source']):
+            c['outputs'] = o.get('outputs', [])
+            c['execution_count'] = o.get('execution_count')
+    new['metadata'] = old.get('metadata', new['metadata'])
+    return new
 
 
 def render(nb):
@@ -141,5 +165,6 @@ def render(nb):
 
 if __name__ == '__main__':
     for name, build in NOTEBOOK_BUILDERS.items():
-        (NOTEBOOKS / name).write_text(render(build()))
-        print('wrote', NOTEBOOKS / name)
+        path = NOTEBOOKS / name
+        path.write_text(render(keep_outputs(build(), path)))
+        print('wrote', path)

@@ -11,12 +11,25 @@ from test_prepare import root  # noqa: F401  (pytest fixture: fake Common Voice 
 
 def test_notebooks_are_up_to_date():
     for name, build in bn.NOTEBOOK_BUILDERS.items():
-        on_disk = (bn.NOTEBOOKS / name).read_text()
-        assert on_disk == bn.render(build()), f'{name} is out of date: run build_notebooks.py'
+        on_disk = json.loads((bn.NOTEBOOKS / name).read_text())
+        assert bn.sources(on_disk) == bn.sources(build()), f'{name} is out of date: run build_notebooks.py'
+
+
+def test_rebuild_keeps_outputs_of_unchanged_cells(tmp_path):
+    path = tmp_path / 'nb.ipynb'
+    old = bn.train_notebook()
+    old['cells'][1]['outputs'] = [{'output_type': 'stream', 'name': 'stdout', 'text': ['Drive root exists: True\n']}]
+    old['cells'][1]['execution_count'] = 1
+    old['cells'][6]['source'] = ['# an older version of this cell\n']
+    old['cells'][6]['outputs'] = [{'output_type': 'stream', 'name': 'stdout', 'text': ['old run\n']}]
+    path.write_text(bn.render(old))
+    new = bn.keep_outputs(bn.train_notebook(), path)
+    assert new['cells'][1]['outputs'] == old['cells'][1]['outputs'] and new['cells'][1]['execution_count'] == 1
+    assert new['cells'][6]['outputs'] == []     # its code changed, so the old output is dropped
 
 
 def test_prepare_notebook_cells_run(root, tmp_path):
-    nb = json.loads((bn.NOTEBOOKS / '02_prepare.ipynb').read_text())
+    nb = json.loads((bn.NOTEBOOKS / '02a_prepare.ipynb').read_text())
     code = [''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code']
     g = {'__name__': 'notebook'}
     g['ROOT'] = str(root)                      # cell 1 needs google.colab; set what it sets
@@ -33,7 +46,7 @@ def test_prepare_notebook_cells_run(root, tmp_path):
 @test_train.needs_tiny
 def test_train_notebook_cells_run(tmp_path):
     root = test_train.fake_root(tmp_path)
-    nb = json.loads((bn.NOTEBOOKS / '03_train.ipynb').read_text())
+    nb = json.loads((bn.NOTEBOOKS / '02b_train.ipynb').read_text())
     code = [''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code']
     g = {'__name__': 'notebook', 'ROOT': str(root)}
     exec(code[2], g)                           # normalize.py
