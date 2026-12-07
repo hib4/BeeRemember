@@ -1,0 +1,13 @@
+# Pinned packages for model/train/scripts (checked on PyPI 2026-12-06/07).
+# torch and numpy are not listed: Colab's preinstalled versions are used and recorded per run.
+
+# prepare.py
+pyarrow==26.0.1
+soundfile==0.14.0
+
+# train.py (and eval/scripts/normalize.py)
+transformers==5.26.0
+accelerate==1.16.0
+soxr==1.2.0
+jiwer==4.0.0
+num2words==0.5.14

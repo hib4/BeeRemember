@@ -40,7 +40,9 @@ Out of scope: automatic speaker diarization, cloud processing, iOS (unless time 
 
 ## Status
 
-Phase: 1 done (2026-12-06); next is Phase 2 (fine-tuning). Update this line as phases finish.
+Phase: 3 next (export to ggml). Phase 2 done 2026-12-07 (whisper-small-id-v1, 12.57% WER on validation). Phase 1 done 2026-12-06. Update this line as phases finish.
+
+Compute and storage: all model work runs on Colab Pro from VS Code (Google Colab extension). All datasets, prepared data, checkpoints and run logs live on Google Drive `MyDrive/BeeRemember/`, never in git. See `model/train/README.md`.
 
 - Done: FLEURS, whisper-small, whisper-base and cahya/whisper-small-id downloaded with licenses recorded; Common Voice 27.0 Indonesian uploaded, checked and its license recorded; normalization rules frozen; ASR-IndoCSC chosen as the evaluation test set, uploaded and checked.
 - Open questions carried forward: see `docs/decisions.md`.

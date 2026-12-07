@@ -16,10 +16,15 @@ One entry per decision, newest at the bottom. Agents: read this before changing 
 | 2026-12-06 | TITML-IDN is not used | Its NII page says "For research purpose only" and it ships on 1 DVD through an application. Common Voice (CC0-1.0) and FLEURS (CC-BY-4.0) are enough for Phase 2 | Agent, Hiba to confirm |
 | 2026-12-06 | Text normalization frozen (`eval/normalization.md`, `eval/scripts/normalize.py`): lowercase, punctuation removed except word-internal hyphen/apostrophe, numbers to Indonesian words, fillers removed, false starts removed, repeats kept, fixed abbreviation map, `[...]`/`(...)` tags removed | Same rules for every model and condition; fillers removed because Whisper drops them and they do not matter to the user | Hiba |
 | 2026-12-06 | Evaluation test set: the public ASR-IndoCSC corpus (MagicHub) instead of self-recorded interviews. Evaluation only, never training | Hiba cannot record consented interviews. ASR-IndoCSC is the closest free match found: real spontaneous two-person Indonesian conversation recorded on a phone indoors, and not part of Common Voice or FLEURS. Costs: no real FGD or code-mixed test data (those conditions are reported as not run); the noise condition will be simulated by mixing noise in; fewer speakers than planned | Hiba |
+| 2026-12-06 | All model work (data preparation, training, evaluation runs) runs on Colab Pro, driven from VS Code with the Google Colab extension. All datasets, prepared data, checkpoints and run logs are stored on Google Drive `MyDrive/BeeRemember/`, never in git. This replaces "free Colab or Kaggle GPU". AGENTS.md rule 1 now also allows running our own model on our own Colab runtime for training and evaluation (never an external speech-to-text API) | Hiba's choice. The Colab runtime cannot see files on the laptop, so the `.env` (HF token) is copied to Drive and each notebook carries its own code (see 2026-12-07). The extension mounts Drive with its "Colab: Mount Google Drive to Server..." command (googlecolab/colab-vscode wiki User Guide, read 2026-12-06) | Hiba |
+| 2026-12-06 | Phase 2 training data: Common Voice 27.0 **validated** clips, minus every clip from a CV `dev` speaker and every clip whose sentence also appears in CV `dev`, plus FLEURS `id_id` train. Validation: CV `dev` plus FLEURS `id_id` validation. CV `test` speakers go into training. FLEURS `id_id` test is not used | The official CV `train` split has only 4 speakers (7.73 h). Our test set is ASR-IndoCSC, so CV `test` is not needed for evaluation and its 419 speakers add variety. Removing dev speakers and dev sentences keeps validation WER honest. Hours and counts are measured by `model/train/scripts/prepare.py` and recorded below after it runs | Hiba |
+| 2026-12-07 | Each Colab notebook carries its own code: `model/train/scripts/build_notebooks.py` copies each script (e.g. `prepare.py`) into a notebook cell, with the script's SHA-256, which the run saves in its record. The `.py` files stay the source and are tested locally; `test_notebooks.py` fails if a notebook is out of date | The Colab runtime cannot see the laptop. Copying code to Drive by hand was rejected, and running code in the Colab kernel from Claude Code (IDE connection) did not respond. A generated cell needs no copying and cannot drift from the tested code | Hiba |
+| 2026-12-07 | Phase 2 training setup (`model/train/scripts/train.py`, `configs/whisper-small.json`): starting settings from the Hugging Face Whisper fine-tuning recipe (lr 1e-5, 500 warmup steps, batch 16, 4000 steps, activation checkpointing, bf16 if the GPU supports it else fp16). Evaluate and save every 1000 steps, keep 2 checkpoints, pick the best by WER on a fixed subset of valid (300 CV dev + 300 FLEURS validation clips, seed 42). Zero-shot whisper-small is scored on the same subset first; the best checkpoint is then scored on all of valid, per source. Audio is decoded with soundfile and resampled to 16 kHz with soxr; data is read with pyarrow into a plain PyTorch Dataset (no `datasets` library) | Recipe values are a known starting point, not tuned. 1000 instead of 500 steps between saves halves the number of multi-GB checkpoint writes to Drive. soundfile/soxr avoid matching torchcodec to Colab's torch version. Pipeline checked locally with openai/whisper-tiny (revision `169d4a4341b33bc18d8881c4b69c2e104e1cc0af`): 2 steps, save, resume (`test_train.py`); its numbers are not results | Agent, Hiba to confirm |
+| 2026-12-07 | `precision: auto` picks bf16 only if the GPU has it in hardware (A100, L4), else fp16 (T4): `torch.cuda.is_bf16_supported(including_emulation=False)` | The first session on a Tesla T4 ran in bf16 because torch's default check also counts emulated bf16 (read in torch 2.15's source), which is much slower than fp16 on a T4. Found from the run log line `training from step 0 to 4000 (bf16, Tesla T4)`. Test: `test_auto_precision_uses_fp16_when_bf16_is_only_emulated` | Agent |
 
 ## Downloaded sources
 
-Downloaded with `model/train/00_colab_setup.ipynb` in Colab to Google Drive `MyDrive/BeeRemember/`. Summary output received 2026-12-06. The exact run date, library versions and per-file byte counts are in `MyDrive/BeeRemember/datasets/README.md` and in each folder's `.download_record.json` on Drive. Sizes below are as printed by that run (binary units). Licenses were checked on each page on 2026-12-06 and read again from the Hub card metadata during the run.
+Downloaded with `model/train/notebooks/01_setup.ipynb` in Colab to Google Drive `MyDrive/BeeRemember/`. Summary output received 2026-12-06. The exact run date, library versions and per-file byte counts are in `MyDrive/BeeRemember/datasets/README.md` and in each folder's `.download_record.json` on Drive. Sizes below are as printed by that run (binary units). Licenses were checked on each page on 2026-12-06 and read again from the Hub card metadata during the run.
 
 | Item | Location | Revision / commit | Size (run output) | License | Status |
 |---|---|---|---|---|---|
@@ -44,9 +49,9 @@ How to download it again (manual, no command, by choice):
 1. Sign in at https://mozilladatacollective.com and open the dataset page above.
 2. Accept the dataset terms and click Download.
 3. Upload the `.tar.gz` unchanged to Drive `MyDrive/BeeRemember/datasets/common_voice_id/` (the only `.tar.gz` there).
-4. Run cells 1, 2, 4, 9b, 10 and 11 of `model/train/00_colab_setup.ipynb`. Cell 9b must print `[CV] OK`, and its SHA-256 must match the one recorded here.
+4. Run cells 1, 2, 4, 9b, 10 and 11 of `model/train/notebooks/01_setup.ipynb`. Cell 9b must print `[CV] OK`, and its SHA-256 must match the one recorded here.
 
-Our check (cell 9b of `model/train/00_colab_setup.ipynb`, run in Colab on 2026-12-06; output read from the notebook the user saved locally). Hours are summed from the archive's `clip_durations.tsv`.
+Our check (cell 9b of `model/train/notebooks/01_setup.ipynb`, run in Colab on 2026-12-06; output read from the notebook the user saved locally). Hours are summed from the archive's `clip_durations.tsv`.
 
 - Archive: `Common Voice Scripted Speech 27.0 - Indonesian.tar.gz`, 1,531,290,920 bytes, SHA-256 `d25a6b734ed0e317515eb1264fa03a925a4638aa12f275abb31637e8504d28fa`.
 - 60,935 archive members, 60,923 mp3 files (matches the listing's 60923 clips). No unsafe member names. Corpus folder `cv-corpus-27.0-2026-09-11/id/`.
@@ -64,7 +69,7 @@ Our check (cell 9b of `model/train/00_colab_setup.ipynb`, run in Colab on 2026-1
 
 Notes for Phase 2 (observations, nothing decided yet):
 - validated + invalidated + other = 67.53 h, the same as the listing's total. Our validated sum (36.40 h) is higher than the listing's "34.25 hours validated"; the reason is not known.
-- The official `train` split has only 4 speakers (7.73 h). Training on it alone would give little speaker variety. The validated clips of speakers not in dev or test are a possible larger training set; decide and record this in Phase 2.
+- The official `train` split has only 4 speakers (7.73 h). Training on it alone would give little speaker variety. Decided 2026-12-06: train on validated minus CV dev speakers and dev sentences (see the decision table).
 
 ## TITML-IDN (not used)
 
@@ -82,9 +87,9 @@ Read from the MagicHub page https://magichub.com/datasets/indonesian-conversatio
 How to download it again (manual):
 1. Sign in at https://magichub.com and open the page above.
 2. Download the zip and upload it unchanged to Drive `MyDrive/BeeRemember/datasets/indocsc/` (the only `.zip` there). The uploaded file is `Indonesian_Conversational_Speech_Corpus.zip`.
-3. Run cells 1, 2, 4, 9c, 10 and 11 of `model/train/00_colab_setup.ipynb`. Cell 9c must print `[IndoCSC] OK`, and its SHA-256 must match the one recorded here.
+3. Run cells 1, 2, 4, 9c, 10 and 11 of `model/train/notebooks/01_setup.ipynb`. Cell 9c must print `[IndoCSC] OK`, and its SHA-256 must match the one recorded here.
 
-Our check (cell 9c of `model/train/00_colab_setup.ipynb`, run in Colab on 2026-12-06; output read from the notebook the user saved locally): `[IndoCSC] OK`.
+Our check (cell 9c of `model/train/notebooks/01_setup.ipynb`, run in Colab on 2026-12-06; output read from the notebook the user saved locally): `[IndoCSC] OK`.
 
 - Archive: `Indonesian_Conversational_Speech_Corpus.zip`, 337,407,463 bytes, SHA-256 `eea4e68ed3200c3d28c875844cf6adf41b6477c3a49834487fcb6a889eb25013`.
 - 31 files: 14 WAV, 14 TXT transcripts (one per WAV, none missing), plus `README.txt`, `SPKINFO.txt`, `AUDIOINFO.txt`. All WAV files are 16000 Hz, 1 channel, 16 bit.
@@ -93,6 +98,50 @@ Our check (cell 9c of `model/train/00_colab_setup.ipynb`, run in Colab on 2026-1
 - Transcript format: one line per segment, `[start,end]<TAB>SPEAKER_ID<TAB>gender<TAB>text`, times in seconds. The first sample lines show informal speech with some Javanese words, so it is not purely standard Indonesian.
 - `README.txt` in the archive: "the data are for your personal and non-commercial use. No part of the data may be distributed or reproduced in any form or any means without permission from the copyright holder." This is stricter than the page's CC BY-NC-ND label: do not quote its transcripts in results files or the report without checking first (see open questions).
 - Notes for Phase 4: score each speaker's WAV against its own TXT, segment by segment, using the timestamps. Only 4 young speakers from one city, so results say little about other accents; state this as a limitation.
+
+## Phase 2 training data (`datasets/prepared/v1`)
+
+Built by `model/train/notebooks/02_prepare.ipynb` (code of `model/train/scripts/prepare.py`, SHA-256 `78ce2ada98f997089fd565a80389ae669f920dc1aa04ffc0f94106288060834f`) on Colab, 2026-12-06 17:14 UTC, in 218 s. Versions: python 3.13.16, pyarrow 26.0.1, soundfile 0.14.0. Numbers copied from cell 5's output (`prep_record.json` on Drive).
+
+| Split | Source | Clips | Hours | Speakers |
+|---|---|---|---|---|
+| train | Common Voice | 12,661 | 16.36 | 426 |
+| train | FLEURS | 2,571 | 9.02 | not available (FLEURS has no speaker id) |
+| valid | Common Voice (dev) | 3,497 | 4.03 | 44 |
+| valid | FLEURS (validation) | 350 | 1.16 | not available |
+
+- Train total: 15,232 clips, 25.38 h. Valid total: 3,847 clips, 5.19 h.
+- Dropped from CV validated (30,901): 16,562 clips from the 44 dev speakers, 1,678 clips whose sentence is in valid. 12,661 + 16,562 + 1,678 = 30,901. No clip was missing, empty or longer than 30 s.
+- Dropped from FLEURS train: 8 clips longer than 30 s. Nothing dropped from valid.
+- Checks: 0 CV speakers in both train and valid; every selected clip was found in the archive.
+- Decode check (20 clips per source and split, soundfile): CV mp3 48 kHz mono, FLEURS wav 16 kHz mono, no failures. So CV audio must be resampled to 16 kHz in training.
+- Observation: the 44 CV dev speakers recorded 16,562 validated clips, more than the 426 kept speakers together (12,661). Train speaker variety is still far higher than the official train split (4 speakers).
+- Pip warned that Colab's preinstalled `cudf-cu13 26.6.0` wants pyarrow < 24. We do not use cudf; noted in case it matters later.
+
+## Phase 2 training run (`whisper-small-id-v1`)
+
+Run by `model/train/notebooks/03_train.ipynb` on Colab (Tesla T4, 15360 MiB). Numbers copied from cell 7's output (`run_record.json` on Drive, in `checkpoints/whisper-small-id-v1/` and `models/whisper-small-id-v1/`).
+
+- Code: `train.py` SHA-256 `053a206a7f9f82bbc02959ea3fa9b465202f6bcbbad3d95400a5d73b2965fda1`, `normalize.py` `f00ff0a927efa4fbf1e180c436e1910d11c59dc131ae3670183e3c0f2a3d2915`, `configs/whisper-small.json` `10eb2c2a13f94106a7cd77e565f8d44a534cd973ed2fc4afcb9800ba74ee6bc7` (all equal to the files in git on 2026-12-07).
+- Versions (last session): python 3.13.16, torch 2.14.1+cu130, transformers 5.26.0, accelerate 1.16.0, pyarrow 26.0.1, soundfile 0.14.0, soxr 1.2.0, jiwer 4.0.0, num2words 0.5.14, numpy 2.4.6.
+- Data: prepared v1 (see above), 15,232 train clips used, 0 dropped for long labels.
+
+| Model | Scored on | WER | CER |
+|---|---|---|---|
+| whisper-small, zero-shot | eval subset (300 CV dev + 300 FLEURS validation, seed 42) | 20.26% | 6.50% |
+| whisper-small-id-v1, best checkpoint (4001) | same eval subset | 13.28% | not in the pasted output |
+| whisper-small-id-v1 | all of CV dev (3,497 clips) | 12.33% | 3.86% |
+| whisper-small-id-v1 | all of FLEURS validation (350 clips) | 13.44% | 5.22% |
+| whisper-small-id-v1 | all of valid (3,847 clips) | 12.57% | 4.17% |
+
+- On the same subset, fine-tuning lowered WER from 20.26% to 13.28%, 34% less. The zero-shot model was scored on the subset only, so compare it with 13.28%, not with the full-valid numbers.
+- All numbers are on read speech (CV, FLEURS), and valid was also used to pick the best checkpoint, so they are slightly optimistic. They say nothing yet about the test set (ASR-IndoCSC, spontaneous conversation); that is Phase 4.
+- Sessions: the record lists only the last session (2026-12-07 07:44 to 08:17 UTC, fp16, resumed from `checkpoint-4000`, 2012 s, mostly the full validation). Earlier sessions (steps 0 to 4000) were interrupted or ended before `train()` returned, so the record has no entry for them. The first of them ran in emulated bf16 (see the 2026-12-07 precision row); at which step it was stopped and the switch to fp16 happened was not recorded. Total training time: not recorded.
+- The last session trained 1 extra step (4000 to 4001). With the linear schedule the learning rate at step 4000 is 0, so this step should not change the weights (not checked).
+- Loading a checkpoint logs `missing keys ... ['proj_out.weight']`. In Whisper `proj_out` shares its weights with the decoder token embedding, so it is not stored separately. The full-valid numbers above come from the model loaded back from `checkpoint-4001`, which shows the load works.
+- Not yet copied from `run_record.json`: the WER at steps 1000 to 3000 (`log_history`) and the checkpoint sizes on Drive.
+
+Drive space: a whisper-small checkpoint that includes the optimizer state is expected to take a few GB (a guess from the model's parameter count, not a measurement), and up to 2 checkpoints are kept. The real size is recorded after the first save.
 
 ## Open questions
 

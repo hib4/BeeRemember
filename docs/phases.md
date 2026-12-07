@@ -26,9 +26,9 @@ Phase 0 (this repository) is done when the skeleton is pushed.
 **Goal:** a Whisper model fine-tuned on Indonesian speech, with a reproducible training run.
 
 **Tasks**
-- Prepare the training data (resample to 16 kHz, filter, train/validation split). Never include the Phase 1 interview test set.
-- Fine-tune with the Hugging Face Whisper recipe (check current `transformers` docs) on a free Colab or Kaggle GPU. Save checkpoints so the run can resume after a session ends.
-- Keep the config, seed, library versions, and training logs in `model/train/`.
+- Prepare the training data (resample to 16 kHz, filter, train/validation split). Training: Common Voice 27.0 validated clips minus CV dev speakers and CV dev sentences, plus FLEURS `id_id` train. Validation: CV dev plus FLEURS `id_id` validation (see `docs/decisions.md`). Never include the ASR-IndoCSC test set.
+- Fine-tune with the Hugging Face Whisper recipe (check current `transformers` docs) on Colab Pro, run from VS Code with the Google Colab extension. Prepared data, checkpoints and logs are saved on Google Drive so the run can resume after a session ends.
+- Keep the code and config in `model/train/` (in git). Keep the run record (config, seed, library versions, GPU, training log) on Drive, and copy its summary into `model/train/README.md`.
 - If whisper-small does not fit the time or memory budget, switch to whisper-base and record why.
 
 **Exit criteria**

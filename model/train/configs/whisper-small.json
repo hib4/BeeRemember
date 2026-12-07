@@ -1,0 +1,23 @@
+{
+  "run_name": "whisper-small-id-v1",
+  "base_model_dir": "models/whisper-small",
+  "data_version": "v1",
+  "language": "indonesian",
+  "task": "transcribe",
+  "seed": 42,
+  "max_steps": 4000,
+  "per_device_train_batch_size": 16,
+  "gradient_accumulation_steps": 1,
+  "learning_rate": 1e-05,
+  "warmup_steps": 500,
+  "activation_checkpointing": true,
+  "precision": "auto",
+  "eval_steps": 1000,
+  "save_steps": 1000,
+  "save_total_limit": 2,
+  "logging_steps": 25,
+  "per_device_eval_batch_size": 16,
+  "generation_max_length": 225,
+  "eval_subset_per_source": 300,
+  "dataloader_num_workers": 2
+}
