@@ -6,7 +6,7 @@ Final project for COMP6822001 Speech Recognition (BINUS, odd term 2026/2027).
 
 ## Goal
 
-- An Android app (Flutter) that shows partial and final transcripts **while people are speaking**.
+- An iPhone app (Flutter; Android was the plan until 2026-12-08, see `docs/decisions.md`) that shows partial and final transcripts **while people are speaking**.
 - Speech recognition runs **locally on the phone** with whisper.cpp. No external speech-to-text API, ever.
 - A Whisper model fine-tuned for Indonesian, compared against a baseline with WER, CER, and latency.
 - User testing with at least 5 real target users.
@@ -40,7 +40,7 @@ Out of scope: automatic speaker diarization, cloud processing, iOS (unless time 
 
 ## Status
 
-Phase: 5 next (phone go/no-go). Phase 4 done 2026-12-08: all 18 runs, the CPU check and the error patterns, see `eval/results/2026-12-08_indocsc_v1.md` (fine-tuned q5_0: 40.0% WER clean, 46.6% at 10 dB, 66.6% at 0 dB; words never seen in training are the largest error pattern). Phase 3 done 2026-12-07 (ggml f16, q8_0 and q5_0 load in whisper.cpp v1.9.6; q5_0 is 167 MiB). Phase 2 done 2026-12-07 (whisper-small-id-v1, 12.57% WER on validation). Phase 1 done 2026-12-06. Update this line as phases finish.
+Phase: 6 in progress (Flutter app on iPhone; its first step does the Phase 5 checks, Phase 5 skipped 2026-12-08). Phase 4 done 2026-12-08: all 18 runs, the CPU check and the error patterns, see `eval/results/2026-12-08_indocsc_v1.md` (fine-tuned q5_0: 40.0% WER clean, 46.6% at 10 dB, 66.6% at 0 dB; words never seen in training are the largest error pattern). Phase 3 done 2026-12-07 (ggml f16, q8_0 and q5_0 load in whisper.cpp v1.9.6; q5_0 is 167 MiB). Phase 2 done 2026-12-07 (whisper-small-id-v1, 12.57% WER on validation). Phase 1 done 2026-12-06. Update this line as phases finish.
 
 Compute and storage: all model work runs on Colab Pro from VS Code (Google Colab extension). All datasets, prepared data, checkpoints and run logs live on Google Drive `MyDrive/BeeRemember/`, never in git. See `model/train/README.md`.
 

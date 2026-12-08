@@ -61,11 +61,13 @@ Phase 0 (this repository) is done when the skeleton is pushed.
 
 ## Phase 5: Phone go/no-go gate
 
-**Goal:** prove the chosen quantized model can keep up on the real Android phone before building the app.
+Skipped as a separate phase on 2026-12-08 (Hiba's choice, see `docs/decisions.md`): its checks and measurements are the first step of Phase 6.
+
+**Goal:** prove the chosen quantized model can keep up on the real iPhone before building the app (iPhone instead of Android: `docs/decisions.md`, 2026-12-08).
 
 **Tasks**
 - Run the quantized model on the test phone (a minimal Flutter or whisper.cpp demo) with live microphone input for 10 minutes.
-- Measure time to first partial text, finalization delay, RTF, peak RAM, temperature, and battery drain. Record the phone model, RAM, and chipset.
+- Measure time to first partial text, finalization delay, RTF, peak RAM, temperature, and battery drain. Record the phone model, RAM, chipset, and iOS version.
 
 **Exit criteria**
 - **Go:** partial text appears while speaking and the model keeps up for 10 minutes without crashing.
@@ -73,7 +75,7 @@ Phase 0 (this repository) is done when the skeleton is pushed.
 
 ## Phase 6: Flutter app
 
-**Goal:** a usable real-time interview transcriber on Android.
+**Goal:** a usable real-time interview transcriber on iPhone (iOS).
 
 **Tasks**
 - Create the Flutter project in `app/`. Integrate `whisper_cpp_flutter_plus` (check current docs and pin the version); fallback is whisper.cpp through FFI.
