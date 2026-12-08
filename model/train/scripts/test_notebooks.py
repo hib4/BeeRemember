@@ -79,3 +79,51 @@ def test_export_notebook_defines_what_export_needs():
         exec(c, g)
     assert {'normalize', 'load_audio', 'pick_rows', 'read_split', 'export', 'EXPORT_SHA256'} <= set(g)
     assert 'sys.path.insert' not in code[4]     # local imports are stripped
+
+
+def test_testset_notebook_cells_run(tmp_path):
+    import test_indocsc                        # eval/scripts is on sys.path once train.py is imported (test_train)
+    root, sha = test_indocsc.fake_root(tmp_path)
+    nb = json.loads((bn.NOTEBOOKS / '04a_testset.ipynb').read_text())
+    code = [''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code']
+    g = {'__name__': 'notebook', 'ROOT': str(root)}
+    for c in code[2:5]:                         # normalize.py, wer.py, indocsc.py
+        exec(c, g)
+    assert 'from normalize import' not in code[3] + code[4]     # local imports are stripped
+    exec(code[5].replace('prepare_testset(ROOT,', f'prepare_testset(ROOT, expected_sha256={sha!r},'), g)
+    exec(code[6], g)
+    assert g['record']['segments'] == 5
+    assert g['record']['code_sha256']['indocsc.py'] == g['INDOCSC_SHA256']
+
+
+def test_evaluate_notebook_defines_what_evaluate_needs():
+    nb = json.loads((bn.NOTEBOOKS / '04b_evaluate.ipynb').read_text())
+    code = [''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code']
+    g = {'__name__': 'notebook'}
+    for c in code[2:10]:                        # scripts (cells 3-9) and the config (cell 10)
+        exec(c, g)
+    assert {'evaluate', 'summary', 'score', 'mix', 'fetch_noise', 'clone_at', 'WHISPER_CPP', 'versions',
+            'CONFIG', 'EVALUATE_SHA256'} <= set(g)
+    assert all('sys.path.insert' not in c for c in code[2:10])      # local imports are stripped
+    assert g['CONFIG']['testset'] == 'indocsc_v1'
+    exec(code[12], g)                           # cell 13: results.py
+    assert {'runs', 'RESULTS_SHA256'} <= set(g)
+
+
+def test_errors_notebook_runs_on_a_fake_root(tmp_path, monkeypatch):
+    """Cells 3-7 of 04c on the invented test data of test_errors.py (cell 1 needs Colab, cell 2 pip)."""
+    import sys
+    sys.path.insert(0, str(bn.REPO / 'eval' / 'scripts'))
+    import test_errors
+    nb = json.loads((bn.NOTEBOOKS / '04c_errors.ipynb').read_text())
+    code = [''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code']
+    assert all('sys.path.insert' not in c for c in code[2:5])
+    root = tmp_path / 'BeeRemember'
+    test_errors.test_error_patterns_end_to_end(tmp_path)          # builds the fake root, runs errors.py once
+    g = {'__name__': 'notebook', 'ROOT': str(root)}
+    for c in code[2:5]:
+        exec(c, g)
+    g['CONFIG'] = {**g['CONFIG'], 'skip_speakers': [], 'conditions': [{'name': 'clean'}], 'models': [{'name': 'm'}]}
+    for c in code[5:7]:
+        exec(c, g)
+    assert g['rows'][1]['matches_record'] is True and g['rows'][0]['code_sha256']['errors.py'] == g['ERRORS_SHA256']

@@ -1,0 +1,24 @@
+{
+  "testset": "indocsc_v1",
+  "language": "indonesian",
+  "cli_language": "id",
+  "skip_speakers": ["0"],
+  "min_seconds": 1.0,
+  "hf_batch_size": 16,
+  "generation_config_fallback": "models/whisper-small",
+  "models": [
+    {"name": "whisper-base", "engine": "hf", "path": "models/whisper-base"},
+    {"name": "whisper-small", "engine": "hf", "path": "models/whisper-small"},
+    {"name": "whisper-small-id-v1", "engine": "hf", "path": "models/whisper-small-id-v1"},
+    {"name": "whisper-small-id-v1-q8_0", "engine": "cpp", "path": "models/whisper-small-id-v1-ggml/ggml-whisper-small-id-v1-q8_0.bin"},
+    {"name": "whisper-small-id-v1-q5_0", "engine": "cpp", "path": "models/whisper-small-id-v1-ggml/ggml-whisper-small-id-v1-q5_0.bin"},
+    {"name": "cahya-whisper-small-id", "engine": "hf", "path": "models/cahya-whisper-small-id"}
+  ],
+  "conditions": [
+    {"name": "clean", "snr_db": null},
+    {"name": "cafeteria_10db", "snr_db": 10},
+    {"name": "cafeteria_0db", "snr_db": 0}
+  ],
+  "cpu_check": {"condition": "clean", "segments": 50, "seed": 42},
+  "whisper_cpp_cuda_arch": "75"
+}

@@ -8,7 +8,7 @@ the outputs it has on disk, even if its code changed (they show what the last ru
 rather than drop a cell that has outputs.
 
 Notebook names start with the phase number: 01_ is Phase 1, 02a_ and 02b_ are Phase 2 (run in that order), 03_ is
-Phase 3.
+Phase 3, 04a_, 04b_ and 04c_ are Phase 4 (run in that order).
 """
 import hashlib
 import json
@@ -28,6 +28,12 @@ def pins():
     """Package pins from requirements.txt, e.g. ['pyarrow==26.0.1', ...]."""
     lines = (TRAIN / 'requirements.txt').read_text().splitlines()
     return [l.strip() for l in lines if l.strip() and not l.strip().startswith('#')]
+
+
+def eval_pins():
+    """Package pins from eval/requirements.txt, without the test-only ones."""
+    lines = (REPO / 'eval' / 'requirements.txt').read_text().splitlines()
+    return [l.strip() for l in lines if l.strip() and not l.strip().startswith(('#', 'pytest'))]
 
 
 def sha256(path):
@@ -166,10 +172,121 @@ print(json.dumps({k: record[k] for k in ['date_utc', 'files', 'check', 'whisper_
     ])
 
 
+def testset_notebook():
+    return notebook([
+        cell('markdown', 'ts00', """
+# 04a Test set: read ASR-IndoCSC into segments (Phase 4)
+
+- CPU runtime is enough. Needs the ASR-IndoCSC zip in Drive `datasets/indocsc/` (checked by `01_setup` cell 9c).
+- Output: Drive `eval/indocsc_v1/` (`manifest.json` with the transcripts, `testset_record.json` with counts only). Runs once; skipped if done.
+- Evaluation only, never training. Never copy its transcripts into git or the report; the summary below has no transcript text.
+- Cells 3-5 are generated from `eval/scripts/` by `model/train/scripts/build_notebooks.py`. Edit the .py, not the cells.
+"""),
+        cell('code', 'ts01', mount_cell()),
+        cell('code', 'ts02', '# 2. Install pinned packages.\n%pip install -q ' + ' '.join(eval_pins())),
+        cell('code', 'ts03', script_cell(3, 'eval/scripts/normalize.py', 'NORMALIZE_SHA256')),
+        cell('code', 'ts04', script_cell(4, 'eval/scripts/wer.py', 'WER_SHA256')),
+        cell('code', 'ts05', script_cell(5, 'eval/scripts/indocsc.py', 'INDOCSC_SHA256')),
+        cell('code', 'ts06', """
+# 6. Check the zip, read every transcript, write the manifest and the record.
+record = prepare_testset(ROOT, code_sha256={'indocsc.py': INDOCSC_SHA256, 'normalize.py': NORMALIZE_SHA256})
+"""),
+        cell('code', 'ts07', """
+# 7. Summary (counts only, no transcript text). Paste this output back.
+import json
+print(json.dumps(record, indent=1, ensure_ascii=False))
+"""),
+    ])
+
+
+
+def evaluate_notebook():
+    return notebook([
+        cell('markdown', 'ev00', """
+# 04b Evaluate: every model on ASR-IndoCSC, clean and with cafeteria noise (Phase 4)
+
+- GPU runtime (T4). Needs Drive `eval/indocsc_v1/` (from 04a), the models in `models/` and the ggml files from 03.
+- One run = one model x one condition; each is saved in Drive `eval/indocsc_v1/runs/` and skipped next time. After a disconnect, run all cells again: only unfinished runs are redone.
+- whisper.cpp is built with CUDA for the full runs; a CPU run on 50 clean segments checks it against the GPU.
+- Transcripts stay on Drive; the summary below has numbers only. Noise-mixed audio stays in `/content/eval_work`.
+- Cells 13-14 print every run record as one line for `eval/results/` (run 1, 10, 13, 14 once all runs are done).
+- Cells 3-10 and 13 are generated from `eval/scripts/`, `eval/configs/`, `model/train/scripts/` and `model/export/scripts/` by `model/train/scripts/build_notebooks.py`. Edit those, not the cells.
+"""),
+        cell('code', 'ev01', mount_cell()),
+        cell('code', 'ev02', '# 2. Install pinned packages (cmake only if missing); show the GPU and the CUDA compiler.\n'
+             '%pip install -q ' + ' '.join(pins())
+             + '\n!which cmake || pip install -q cmake\n!cmake --version | head -1'
+             + '\n!nvidia-smi --query-gpu=name,memory.total --format=csv'
+             + '\n!(which nvcc || ls /usr/local/cuda/bin/nvcc) && (nvcc --version || /usr/local/cuda/bin/nvcc --version) | tail -2'),
+        cell('code', 'ev03', script_cell(3, 'eval/scripts/normalize.py', 'NORMALIZE_SHA256')),
+        cell('code', 'ev04', script_cell(4, 'eval/scripts/wer.py', 'WER_SHA256')),
+        cell('code', 'ev05', script_cell(5, 'eval/scripts/indocsc.py', 'INDOCSC_SHA256')),
+        cell('code', 'ev06', script_cell(6, 'eval/scripts/noise.py', 'NOISE_SHA256')),
+        cell('code', 'ev07', script_cell(7, 'model/train/scripts/train.py', 'TRAIN_SHA256')),
+        cell('code', 'ev08', script_cell(8, 'model/export/scripts/export.py', 'EXPORT_SHA256')),
+        cell('code', 'ev09', script_cell(9, 'eval/scripts/evaluate.py', 'EVALUATE_SHA256')),
+        cell('code', 'ev10', config_cell(10, 'eval/configs/indocsc_v1.json')),
+        cell('code', 'ev11', """
+# 11. Run every model x condition that is not done yet, then the CPU check.
+rows = evaluate(ROOT, CONFIG, code_sha256={'evaluate.py': EVALUATE_SHA256, 'noise.py': NOISE_SHA256,
+                                           'wer.py': WER_SHA256, 'normalize.py': NORMALIZE_SHA256,
+                                           'indocsc.py': INDOCSC_SHA256, 'export.py': EXPORT_SHA256,
+                                           'train.py': TRAIN_SHA256, 'indocsc_v1.json': CONFIG_SHA256})
+"""),
+        cell('code', 'ev12', """
+# 12. Summary (numbers only, no transcript text). Paste this output back.
+import json
+for r in summary(ROOT, CONFIG):
+    print(json.dumps(r, ensure_ascii=False))
+"""),
+        cell('code', 'ev13', script_cell(13, 'eval/scripts/results.py', 'RESULTS_SHA256')),
+        cell('code', 'ev14', """
+# 14. Every run record as one line for eval/results/ (numbers, hashes, commands; no transcript text).
+# Needs only cells 1, 10 and 13. results.py reads these lines back from the saved notebook.
+import json
+for r in runs(ROOT, CONFIG):
+    print(json.dumps(r, ensure_ascii=False))
+"""),
+    ])
+
+
+def errors_notebook():
+    pyarrow = [p for p in pins() if p.startswith('pyarrow==')]
+    return notebook([
+        cell('markdown', 'er00', """
+# 04c Errors: error table and error patterns of every Phase 4 run
+
+- CPU runtime is enough. Needs Drive `eval/indocsc_v1/` (manifest from 04a, runs from 04b) and the training text in `datasets/prepared/v1/` (text column only).
+- Writes the error table (reference, output, error type, pattern) per run to Drive `eval/indocsc_v1/errors/`. It quotes the test set, so it stays on Drive and is never copied to git or the report.
+- Cell 7 prints counts only (no text); `eval/scripts/errors.py` reads them back from this saved notebook for `eval/results/`.
+- Cells 3-5 are generated from `eval/scripts/` and `eval/configs/` by `model/train/scripts/build_notebooks.py`. Edit those, not the cells.
+"""),
+        cell('code', 'er01', mount_cell()),
+        cell('code', 'er02', '# 2. Install pinned packages.\n%pip install -q ' + ' '.join(eval_pins() + pyarrow)),
+        cell('code', 'er03', script_cell(3, 'eval/scripts/normalize.py', 'NORMALIZE_SHA256')),
+        cell('code', 'er04', script_cell(4, 'eval/scripts/errors.py', 'ERRORS_SHA256')),
+        cell('code', 'er05', config_cell(5, 'eval/configs/indocsc_v1.json')),
+        cell('code', 'er06', """
+# 6. Align every run, group the errors, write the error tables to Drive.
+rows = error_patterns(ROOT, CONFIG, code_sha256={'errors.py': ERRORS_SHA256, 'normalize.py': NORMALIZE_SHA256,
+                                                  'indocsc_v1.json': CONFIG_SHA256})
+"""),
+        cell('code', 'er07', """
+# 7. Counts only (no transcript text), one line per run. errors.py reads these lines from the saved notebook.
+import json
+for r in rows:
+    print(json.dumps(r, ensure_ascii=False))
+"""),
+    ])
+
+
 # Path of each generated notebook, relative to the repo.
 NOTEBOOK_BUILDERS = {'notebooks/02a_prepare.ipynb': prepare_notebook,
                      'notebooks/02b_train.ipynb': train_notebook,
-                     'notebooks/03_export.ipynb': export_notebook}
+                     'notebooks/03_export.ipynb': export_notebook,
+                     'notebooks/04a_testset.ipynb': testset_notebook,
+                     'notebooks/04b_evaluate.ipynb': evaluate_notebook,
+                     'notebooks/04c_errors.ipynb': errors_notebook}
 
 
 def sources(nb):
