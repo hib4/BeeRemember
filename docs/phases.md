@@ -66,11 +66,11 @@ Skipped as a separate phase on 2026-12-08 (Hiba's choice, see `docs/decisions.md
 **Goal:** prove the chosen quantized model can keep up on the real iPhone before building the app (iPhone instead of Android: `docs/decisions.md`, 2026-12-08).
 
 **Tasks**
-- Run the quantized model on the test phone (a minimal Flutter or whisper.cpp demo) with live microphone input for 10 minutes.
+- Run the quantized model on the test phone (a minimal Flutter or whisper.cpp demo) with live microphone input. A 10-minute run is optional (not required since 2026-12-09, `docs/decisions.md`).
 - Measure time to first partial text, finalization delay, RTF, peak RAM, temperature, and battery drain. Record the phone model, RAM, chipset, and iOS version.
 
 **Exit criteria**
-- **Go:** partial text appears while speaking and the model keeps up for 10 minutes without crashing.
+- **Go:** partial text appears while speaking and the model keeps up without crashing for as long as it was run.
 - **No-go:** fall back to whisper-base or heavier quantization, repeat Phase 4 for that model, then retry this gate. Record the decision in `docs/decisions.md`.
 
 ## Phase 6: Flutter app
@@ -84,7 +84,7 @@ Skipped as a separate phase on 2026-12-08 (Hiba's choice, see `docs/decisions.md
 - Log latency from the app in the same format as `eval/results/latency_template.csv`.
 
 **Exit criteria**
-- A 10-minute simulated interview runs from Setup to export with airplane mode on, without crashing, with labels and timestamps saved.
+- A simulated interview (any length; 10 minutes is not required) runs from Setup to export with airplane mode on, without crashing, with labels and timestamps saved.
 
 ## Phase 7: User testing with 5+ real users
 
