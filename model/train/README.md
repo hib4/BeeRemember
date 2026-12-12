@@ -16,7 +16,7 @@ Details and caveats: `docs/decisions.md`, "Phase 2 training run".
 |---|---|
 | `scripts/prepare.py` | Data preparation |
 | `scripts/train.py` | Fine-tuning, evaluation, run record |
-| `scripts/build_notebooks.py` | Copies scripts and configs into the notebooks in `/notebooks` (all phases) |
+| `/tools/build_notebooks.py` | Copies scripts and configs into the notebooks in `/notebooks` (all phases); lives at the repo root, not here |
 | `scripts/test_*.py` | Tests, run locally |
 | `configs/whisper-small.json` | Training settings |
 | `requirements.txt` | Pinned packages |
@@ -26,8 +26,8 @@ The Colab notebooks (`01_setup`, `02a_prepare`, `02b_train`) are in `/notebooks`
 Edit the `.py`, then rebuild the notebooks. Never edit a generated cell. A rebuild never deletes cell outputs.
 
 ```
-.venv/bin/python model/train/scripts/build_notebooks.py
-BEE_TINY_MODEL=<whisper-tiny folder> .venv/bin/python -m pytest eval/scripts model/train/scripts -q
+.venv/bin/python tools/build_notebooks.py
+BEE_TINY_MODEL=<whisper-tiny folder> .venv/bin/python -m pytest eval/scripts model/train/scripts model/export/scripts tools -q
 ```
 
 Without `BEE_TINY_MODEL` the tests that need a real Whisper model are skipped. With it, a smoke run trains whisper-tiny for 2 steps on this laptop, saves, and resumes (pipeline check only).
@@ -37,7 +37,7 @@ Without `BEE_TINY_MODEL` the tests that need a real Whisper model are skipped. W
 - Git: code and configs only.
 - Drive `MyDrive/BeeRemember/`: `datasets/` (incl. `prepared/`), `models/`, `checkpoints/`, `.env`.
 
-## Run on Colab Pro from VS Code
+## Run on Colab from VS Code
 
 1. Open the notebook, "Select Kernel" → Colab → new server.
 2. Run the cells top to bottom. If Drive does not mount, run "Colab: Mount Google Drive to Server...".

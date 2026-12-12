@@ -1,4 +1,4 @@
-// Writes latency rows in the same columns as eval/results/latency_template.csv, so a log copied off the
+// Writes latency rows in the same columns as eval/templates/latency_template.csv, so a log copied off the
 // phone can go into eval/results/ unchanged (test/latency_log_test.dart checks the header against the template).
 import 'dart:io';
 

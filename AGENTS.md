@@ -19,7 +19,7 @@ BeeRemember is a Flutter app for iPhone (iOS) that transcribes Indonesian interv
 ## Technology choices (decided)
 
 - Model work: Python, Hugging Face `transformers` and `datasets`, base model `openai/whisper-small` (fallback `openai/whisper-base`).
-- Training compute: Colab Pro, run from VS Code with the Google Colab extension, with checkpoints saved so runs can resume. All datasets, prepared data, checkpoints and run logs are stored on Google Drive `MyDrive/BeeRemember/`, never in git.
+- Training compute: Colab, run from VS Code with the Google Colab extension, with checkpoints saved so runs can resume. All datasets, prepared data, checkpoints and run logs are stored on Google Drive `MyDrive/BeeRemember/`, never in git.
 - On-device inference: whisper.cpp, model converted to ggml and quantized.
 - App: Flutter, iPhone (iOS) first (no Android phone available; see `docs/decisions.md`, 2026-12-08), `whisper_cpp_flutter_plus` package (fallback: whisper.cpp through Dart FFI).
 - Speaker labels: manual buttons. No automatic diarization.

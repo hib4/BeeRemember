@@ -3,7 +3,7 @@
 Phase 6 step 1, which replaces the Phase 5 go/no-go gate (`docs/phases.md`, `docs/decisions.md` 2026-12-08).
 
 - Date: 2026-12-09 (phone clock, UTC+7)
-- Run by: Hiba (on the phone), agent (builds, log copies, analysis)
+- Run by: Hiba (on the phone)
 - Model files: `ggml-whisper-small-id-v1-q5_0.bin` (SHA-256 `536cb0eb…48537d`) and `-q8_0.bin` (`6fb03bcb…3243f2`); the app checked both against Phase 3 (`model_sha256_matches_phase3: true` in every run)
 - Condition: clip benchmark (`jfk.wav`, whisper.cpp v1.9.6 sample, SHA-256 `59dfb9a4…`), live stream of a saved recording of Hiba's own reading (`file_stream`), live microphone (`live_mic`)
 - Test clips used: no test-set clips. No ASR-IndoCSC or participant audio

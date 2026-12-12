@@ -27,7 +27,7 @@ Phase 0 (this repository) is done when the skeleton is pushed.
 
 **Tasks**
 - Prepare the training data (resample to 16 kHz, filter, train/validation split). Training: Common Voice 27.0 validated clips minus CV dev speakers and CV dev sentences, plus FLEURS `id_id` train. Validation: CV dev plus FLEURS `id_id` validation (see `docs/decisions.md`). Never include the ASR-IndoCSC test set.
-- Fine-tune with the Hugging Face Whisper recipe (check current `transformers` docs) on Colab Pro, run from VS Code with the Google Colab extension. Prepared data, checkpoints and logs are saved on Google Drive so the run can resume after a session ends.
+- Fine-tune with the Hugging Face Whisper recipe (check current `transformers` docs) on Colab, run from VS Code with the Google Colab extension. Prepared data, checkpoints and logs are saved on Google Drive so the run can resume after a session ends.
 - Keep the code and config in `model/train/` (in git). Keep the run record (config, seed, library versions, GPU, training log) on Drive, and copy its summary into `model/train/README.md`.
 - If whisper-small does not fit the time or memory budget, switch to whisper-base and record why.
 
@@ -81,7 +81,7 @@ Skipped as a separate phase on 2026-12-08 (Hiba's choice, see `docs/decisions.md
 - Create the Flutter project in `app/`. Integrate `whisper_cpp_flutter_plus` (check current docs and pin the version); fallback is whisper.cpp through FFI.
 - Core: Setup screen, Live screen (gray partial and black final text, speaker buttons, status and latency, pause and stop), timestamps, local storage, permission and error states, bounded inference queue.
 - Supporting: Review screen, bookmarks, glossary as initial prompt, .txt and .docx export, statistics, delete session.
-- Log latency from the app in the same format as `eval/results/latency_template.csv`.
+- Log latency from the app in the same format as `eval/templates/latency_template.csv`.
 
 **Exit criteria**
 - A simulated interview (any length; 10 minutes is not required) runs from Setup to export with airplane mode on, without crashing, with labels and timestamps saved.

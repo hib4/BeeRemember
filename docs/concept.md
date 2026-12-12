@@ -1,6 +1,6 @@
 # Concept summary
 
-Full concept document: https://claude.ai/artifact/86GpdvQPJ5tTr98Ag5LNdR (BeeRemember, App Concept, English). This file is the short version for agents.
+Full concept document: https://claude.ai/artifact/86GpdvQPJ5tTr98Ag5LNdR (BeeRemember, App Concept, English). This file is the short version.
 
 ## Problem and user
 

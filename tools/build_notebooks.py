@@ -2,7 +2,7 @@
 
 Colab cannot see this laptop, so each notebook carries its own code. The .py/.json files stay the
 source (they are tested); never edit a generated cell in a notebook. After changing a script or config:
-    .venv/bin/python model/train/scripts/build_notebooks.py
+    .venv/bin/python tools/build_notebooks.py
 test_notebooks.py fails if a notebook is out of date. A rebuild never deletes cell outputs: every code cell keeps
 the outputs it has on disk, even if its code changed (they show what the last run printed), and the build stops
 rather than drop a cell that has outputs.
@@ -16,7 +16,7 @@ import pprint
 import re
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[3]
+REPO = Path(__file__).resolve().parents[1]
 TRAIN = REPO / 'model' / 'train'
 NOTEBOOKS = REPO / 'notebooks'
 
@@ -93,7 +93,7 @@ def prepare_notebook():
 # 02a Prepare: build the training data (Phase 2)
 
 - Output: Drive `datasets/prepared/v1/`. Runs once; skipped if already done.
-- Cell 3 is generated from `model/train/scripts/prepare.py` by `model/train/scripts/build_notebooks.py`. Edit the .py, not the cell.
+- Cell 3 is generated from `model/train/scripts/prepare.py` by `tools/build_notebooks.py`. Edit the .py, not the cell.
 - CPU runtime is enough. Commit without outputs.
 """),
         cell('code', 'p01', mount_cell()),
@@ -120,7 +120,7 @@ def train_notebook():
 - GPU runtime. Needs Drive `datasets/prepared/v1/` (from 02a) and `models/whisper-small/` (from 01).
 - Checkpoints: Drive `checkpoints/whisper-small-id-v1/`. After a disconnect, run all cells again; it resumes.
 - Final model: Drive `models/whisper-small-id-v1/`. Record: `run_record.json` in both folders.
-- Cells 3-5 are generated from `model/train/scripts/`, `eval/scripts/` and `model/train/configs/` by `model/train/scripts/build_notebooks.py`. Edit those, not the cells.
+- Cells 3-5 are generated from `model/train/scripts/`, `eval/scripts/` and `model/train/configs/` by `tools/build_notebooks.py`. Edit those, not the cells.
 - Commit without outputs.
 """),
         cell('code', 't01', mount_cell()),
@@ -150,7 +150,7 @@ def export_notebook():
 
 - CPU runtime is enough. Needs Drive `models/whisper-small-id-v1/` (from 02b) and `models/whisper-small/` (from 01).
 - Output: Drive `models/whisper-small-id-v1-ggml/` (f16, q8_0, q5_0, `export_record.json`). Runs once; skipped if done.
-- Cells 3-5 are generated from `eval/scripts/`, `model/train/scripts/` and `model/export/scripts/` by `model/train/scripts/build_notebooks.py`. Edit those, not the cells.
+- Cells 3-5 are generated from `eval/scripts/`, `model/train/scripts/` and `model/export/scripts/` by `tools/build_notebooks.py`. Edit those, not the cells.
 """),
         cell('code', 'e01', mount_cell()),
         cell('code', 'e02', '# 2. Install pinned packages (cmake only if missing).\n%pip install -q ' + ' '.join(pins())
@@ -180,7 +180,7 @@ def testset_notebook():
 - CPU runtime is enough. Needs the ASR-IndoCSC zip in Drive `datasets/indocsc/` (checked by `01_setup` cell 9c).
 - Output: Drive `eval/indocsc_v1/` (`manifest.json` with the transcripts, `testset_record.json` with counts only). Runs once; skipped if done.
 - Evaluation only, never training. Never copy its transcripts into git or the report; the summary below has no transcript text.
-- Cells 3-5 are generated from `eval/scripts/` by `model/train/scripts/build_notebooks.py`. Edit the .py, not the cells.
+- Cells 3-5 are generated from `eval/scripts/` by `tools/build_notebooks.py`. Edit the .py, not the cells.
 """),
         cell('code', 'ts01', mount_cell()),
         cell('code', 'ts02', '# 2. Install pinned packages.\n%pip install -q ' + ' '.join(eval_pins())),
@@ -210,7 +210,7 @@ def evaluate_notebook():
 - whisper.cpp is built with CUDA for the full runs; a CPU run on 50 clean segments checks it against the GPU.
 - Transcripts stay on Drive; the summary below has numbers only. Noise-mixed audio stays in `/content/eval_work`.
 - Cells 13-14 print every run record as one line for `eval/results/` (run 1, 10, 13, 14 once all runs are done).
-- Cells 3-10 and 13 are generated from `eval/scripts/`, `eval/configs/`, `model/train/scripts/` and `model/export/scripts/` by `model/train/scripts/build_notebooks.py`. Edit those, not the cells.
+- Cells 3-10 and 13 are generated from `eval/scripts/`, `eval/configs/`, `model/train/scripts/` and `model/export/scripts/` by `tools/build_notebooks.py`. Edit those, not the cells.
 """),
         cell('code', 'ev01', mount_cell()),
         cell('code', 'ev02', '# 2. Install pinned packages (cmake only if missing); show the GPU and the CUDA compiler.\n'
@@ -259,7 +259,7 @@ def errors_notebook():
 - CPU runtime is enough. Needs Drive `eval/indocsc_v1/` (manifest from 04a, runs from 04b) and the training text in `datasets/prepared/v1/` (text column only).
 - Writes the error table (reference, output, error type, pattern) per run to Drive `eval/indocsc_v1/errors/`. It quotes the test set, so it stays on Drive and is never copied to git or the report.
 - Cell 7 prints counts only (no text); `eval/scripts/errors.py` reads them back from this saved notebook for `eval/results/`.
-- Cells 3-5 are generated from `eval/scripts/` and `eval/configs/` by `model/train/scripts/build_notebooks.py`. Edit those, not the cells.
+- Cells 3-5 are generated from `eval/scripts/` and `eval/configs/` by `tools/build_notebooks.py`. Edit those, not the cells.
 """),
         cell('code', 'er01', mount_cell()),
         cell('code', 'er02', '# 2. Install pinned packages.\n%pip install -q ' + ' '.join(eval_pins() + pyarrow)),
@@ -310,6 +310,8 @@ def keep_outputs(new, path):
         o = old_cells.get(c['id'])
         if c['cell_type'] == 'code' and o and o.get('outputs'):
             c['outputs'] = o['outputs']
+        # A cell that ran but printed nothing has no outputs, only its run number: keep that too.
+        if c['cell_type'] == 'code' and o and (o.get('outputs') or o.get('execution_count') is not None):
             c['execution_count'] = o.get('execution_count')
     new['metadata'] = old.get('metadata', new['metadata'])
     return new

@@ -4,9 +4,9 @@ import 'package:beeremember/latency_log.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('columns are exactly the header of eval/results/latency_template.csv', () {
+  test('columns are exactly the header of eval/templates/latency_template.csv', () {
     // flutter test runs in app/, so the template is one folder up.
-    final header = File('../eval/results/latency_template.csv').readAsLinesSync().first.trim();
+    final header = File('../eval/templates/latency_template.csv').readAsLinesSync().first.trim();
     expect(latencyColumns.join(','), header);
   });
 

@@ -18,10 +18,12 @@ eval/
     results.py              # run records -> eval/results/ CSV and tables (numbers only)
     errors.py               # error table per run (Drive only) + error-pattern counts
     test_*.py               # tests (pytest); test_wer.py checks a hand-computed example
-  results/
-    RESULTS_TEMPLATE.md     # copy per run: YYYY-MM-DD_<model>_<condition>.md
+  templates/
+    RESULTS_TEMPLATE.md     # copy per run into results/: YYYY-MM-DD_<model>_<condition>.md
+    latency_template.csv    # latency columns: one row per measured clip or session (the app writes the same)
+  results/                  # real results only
     YYYY-MM-DD_indocsc_v1.csv/.md   # Phase 4: one CSV and one report per evaluation batch (all runs)
-    latency_template.csv    # one row per measured clip or session
+    YYYY-MM-DD_iphone_engine.csv/.md   # Phase 6 step 1: engine check on the iPhone
 ```
 
 The Phase 4 notebooks are `notebooks/04a_testset.ipynb` (test set), `04b_evaluate.ipynb` (all runs) and `04c_errors.ipynb` (error table and patterns). The manifest and the transcripts of every run are on Drive in `eval/indocsc_v1/`, never in git; only numbers go into `results/`: notebook cell 14 prints every run record as one line, and `python eval/scripts/results.py notebooks/04b_evaluate.ipynb eval/results/<date>_indocsc_v1.csv` writes the CSV from those lines and prints the tables. The same for the error patterns: notebook 04c cell 7, then `python eval/scripts/errors.py notebooks/04c_errors.ipynb eval/results/<date>_indocsc_v1_errors.csv`. The error table itself (reference, output, error type, pattern) quotes the test set and stays on Drive in `eval/indocsc_v1/errors/`.

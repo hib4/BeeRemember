@@ -20,7 +20,7 @@ Versions, and why: `docs/decisions.md` (2026-12-08).
 | `lib/silence.dart` | Drops stream segments decoded from silence (loudest 100 ms below -50 dBFS). |
 | `tool/replay_test.dart` | Replays a saved recording through the stream code on the Mac with whisper-cli: `REPLAY_WAV=… REPLAY_MODEL=… REPLAY_OUT=… fvm flutter test tool/replay_test.dart`. Not part of `flutter test`; its timing is simulated. |
 | `lib/engine_check.dart` | Decoding options (same as Phase 4) and the live measurements (`LiveMeter`). |
-| `lib/latency_log.dart` | CSV rows in the columns of `eval/results/latency_template.csv`. |
+| `lib/latency_log.dart` | CSV rows in the columns of `eval/templates/latency_template.csv`. |
 | `lib/device_stats.dart` | Phone facts and samples from `ios/Runner/AppDelegate.swift`: memory, thermal state, battery. |
 | `ios/Runner/SceneDelegate.swift` | Creates the Flutter screen and registers plugins (UIScene). |
 | `test/` | Unit tests (`flutter test`). |
@@ -28,7 +28,7 @@ Versions, and why: `docs/decisions.md` (2026-12-08).
 ## Commands (run in `app/`)
 
 ```
-export PATH=/Users/hiba/fvm/versions/3.32.5/bin:$PATH
+export PATH="$HOME/fvm/versions/3.32.5/bin:$PATH"
 flutter analyze && flutter test
 ```
 

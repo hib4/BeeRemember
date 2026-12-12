@@ -1,13 +1,20 @@
 """Generated notebooks must match the scripts, and their cells must run.
 
-Run: .venv/bin/python -m pytest model/train/scripts/test_notebooks.py -v
+Run: .venv/bin/python -m pytest tools/test_notebooks.py -v
 """
 import json
+import sys
+from pathlib import Path
 
 import pytest
 
-import build_notebooks as bn
-import test_train
+# The test helpers (test_train, test_prepare) and the eval modules live next to the scripts they test.
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / 'model' / 'train' / 'scripts'))
+sys.path.insert(0, str(REPO / 'eval' / 'scripts'))
+
+import build_notebooks as bn  # noqa: E402
+import test_train  # noqa: E402
 from test_prepare import root  # noqa: F401  (pytest fixture: fake Common Voice and FLEURS on a fake Drive)
 
 
@@ -34,6 +41,15 @@ def test_rebuild_never_deletes_outputs(tmp_path):
     path.write_text(bn.render(old))
     with pytest.raises(RuntimeError):
         bn.keep_outputs(bn.train_notebook(), path)
+
+
+def test_rebuild_keeps_run_number_of_cell_without_outputs(tmp_path):
+    path = tmp_path / 'nb.ipynb'
+    old = bn.train_notebook()
+    old['cells'][2]['execution_count'] = 2   # ran, printed nothing
+    path.write_text(bn.render(old))
+    new = bn.keep_outputs(bn.train_notebook(), path)
+    assert new['cells'][2]['outputs'] == [] and new['cells'][2]['execution_count'] == 2
 
 
 def test_prepare_notebook_cells_run(root, tmp_path):
