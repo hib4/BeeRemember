@@ -13,12 +13,13 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 // The stream classes come from our fixed copy (lib/whisper_stream.dart, docs/decisions.md 2026-12-09).
 import 'package:whisper_cpp_flutter_plus/whisper_cpp_flutter_plus.dart'
-    hide WhisperStreamConfig, WhisperStreamTask, WhisperStreamUpdate;
+    hide WhisperEngine, WhisperTask, WhisperStreamConfig, WhisperStreamTask, WhisperStreamUpdate;
 
 import 'device_stats.dart';
 import 'engine_check.dart';
 import 'latency_log.dart';
 import 'wav.dart';
+import 'whisper_engine.dart';
 import 'whisper_stream.dart';
 
 /// `--dart-define=AUTOCHECK=true` (only the value true counts): load a model and run the clip and file-stream checks at start-up, printing the

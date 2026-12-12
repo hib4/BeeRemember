@@ -36,6 +36,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   # Pinned exactly; checked on pub.dev 2026-12-08 (vendors whisper.cpp v1.9.2). See docs/decisions.md.
   whisper_cpp_flutter_plus: 0.5.1
+  # Used directly by lib/whisper_engine.dart (our copy of the plugin's engine); the version the plugin already
+  # resolved to (pubspec.lock), pinned exactly.
+  ffi: 2.2.0
   # Already dependencies of the plugin; listed so the app can import them (same locked versions).
   crypto: 3.0.8
   path_provider: 2.1.5

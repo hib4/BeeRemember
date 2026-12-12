@@ -14,6 +14,7 @@ Versions, and why: `docs/decisions.md` (2026-12-08).
 |---|---|
 | `lib/main.dart` | Engine check screen: model SHA check, load, clip benchmark, live run, logs. |
 | `lib/whisper_stream.dart` | The plugin's live-stream code (0.5.1, MIT) with our changes: the overflow check, and passes joined by words instead of timestamps; see the header and `docs/decisions.md` (2026-12-09). |
+| `lib/whisper_engine.dart` | The plugin's engine (0.5.1, MIT) with one change: pass results decoded tolerantly, so half a character cannot stop the stream; see the header and `docs/decisions.md` (2026-12-09). |
 | `lib/stitch.dart` | Joins overlapping passes by matching words; confirms words that two passes agree on. |
 | `lib/wav.dart` | Writes saved mic audio as 16-bit WAV (own voice, test runs only). |
 | `lib/silence.dart` | Drops stream segments decoded from silence (loudest 100 ms below -50 dBFS). |
